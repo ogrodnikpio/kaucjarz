@@ -49,6 +49,7 @@ class KonfiguracjaAdminaTest {
     static final RequestPostProcessor ADMIN = user("ola@example.com").roles("ADMIN");
 
     @Autowired MockMvc mvc;
+    @Autowired pl.kaucjarz.rozliczenie.OperacjaKurieraRepository operacjeKuriera;
     @Autowired OperacjaSaldaRepository operacje;
     @Autowired RozliczenieRepository rozliczenia;
     @Autowired WorekRepository worki;
@@ -61,6 +62,7 @@ class KonfiguracjaAdminaTest {
 
     @BeforeEach
     void przygotuj() {
+        operacjeKuriera.deleteAll();   // saldo kuriera (US-KUR-04) wskazuje na zlecenia i konta
         operacje.deleteAll();
         rozliczenia.deleteAll();
         worki.deleteAll();

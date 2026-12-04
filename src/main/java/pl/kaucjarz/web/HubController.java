@@ -48,15 +48,24 @@ public class HubController {
         if (kod != null && !kod.isBlank()) {
             String k = kod.trim().toUpperCase();
             var w = worki.findByKod(k);
-            if (w.isPresent() && w.get().isOdebrany()) {
+            if (w.isPresent() && w.get().isOdebrany() && !w.get().getZlecenie().isDoPunktuZwrotu()) {
                 return "redirect:/admin/hub/worki/" + k;
             }
-            model.addAttribute("blad", w.isPresent()
-                    ? "Worek " + k + " nie został odebrany przez kuriera (" + w.get().getStan() + ")."
-                    : "Nie ma worka o kodzie " + k);
+            String blad;
+            if (w.isEmpty()) {
+                blad = "Nie ma worka o kodzie " + k;
+            } else if (!w.get().isOdebrany()) {
+                blad = "Worek " + k + " nie został odebrany przez kuriera (" + w.get().getStan() + ").";
+            } else {   // US-KUR-04 KA2: tego worka nie ma w hubie
+                blad = "Worek " + k + " rozlicza kurier w punkcie zwrotu (zlecenie "
+                        + w.get().getZlecenie().getNumer() + "), nie trafia do huba.";
+            }
+            model.addAttribute("blad", blad);
             model.addAttribute("kod", k);
         }
-        List<Zlecenie> lista = zlecenia.dlaAdmina(List.of(StatusZlecenia.ODEBRANE, StatusZlecenia.PRZELICZONE), null);
+        // US-KUR-04 KA2: zlecenia wiezione do punktu zwrotu rozlicza kurier, więc ich tu nie ma
+        List<Zlecenie> lista = zlecenia.dlaAdmina(List.of(StatusZlecenia.ODEBRANE, StatusZlecenia.PRZELICZONE), null)
+                .stream().filter(z -> !z.isDoPunktuZwrotu()).toList();
         model.addAttribute("doPrzeliczenia", lista);
         // KA1 + Z-6: odebrane worki każdego zlecenia, żeby operator wybrał worek z listy
         model.addAttribute("workiZlecen", worki.findByZlecenieIdInAndOdebranyTrueOrderByKod(

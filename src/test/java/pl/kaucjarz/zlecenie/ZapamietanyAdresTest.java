@@ -44,6 +44,7 @@ class ZapamietanyAdresTest {
     static final RequestPostProcessor ANNA = user(ANNA_EMAIL).roles("KLIENT");
 
     @Autowired MockMvc mvc;
+    @Autowired pl.kaucjarz.rozliczenie.OperacjaKurieraRepository operacjeKuriera;
     @Autowired ZlecenieRepository zlecenia;
     @Autowired WorekRepository worki;
     @Autowired pl.kaucjarz.rozliczenie.OperacjaSaldaRepository operacjeSalda;
@@ -53,6 +54,7 @@ class ZapamietanyAdresTest {
 
     @BeforeEach
     void przygotuj() {
+        operacjeKuriera.deleteAll();   // saldo kuriera (US-KUR-04) wskazuje na zlecenia i konta
         operacjeSalda.deleteAll();
         rozliczeniaRepo.deleteAll();
         worki.deleteAll();

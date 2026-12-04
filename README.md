@@ -21,8 +21,10 @@ Projekt zaliczeniowy: odbiór opakowań kaucyjnych spod drzwi. Wymagania: `../wy
 | US-ADM-03 | Cennik (stała za sztukę lub procent, nowa wersja przy zapisie, ostrzeżenie > 0,50 zł) i strefy (dodaj, wyłącz, włącz, blokada kodu z innej aktywnej strefy) | zrobione, 10 testów |
 | US-B2C-09 | Nowa strona startowa: hasło, sprawdzenie strefy, „Jak to działa”, kaucje i prowizja z cennika, przyciski „Załóż konto” i „Zostań kurierem” | zrobione, 5 testów |
 | US-KUR-03 | „Zostań kurierem”: zgłoszenie z dzielnicą, konto nieaktywne do akceptacji, admin → „Kurierzy” → Akceptuj/Odrzuć | zrobione, 6 testów |
+| US-KUR-04 | Drugi tryb kuriera (Z-10): przy odbiorze „Do huba” albo „Do punktu zwrotu”; w punkcie kurier wpisuje sztuki z paragonu i dodaje zdjęcie (mock), klient dostaje netto jak po hubie, kurier widzi „Moje rozliczenie z firmą” | zrobione, 8 testów |
+| US-ADM-04 | Stawka kuriera za sztukę w „Cennik” (domyślnie 0,05 zł, z prowizji firmy, ostrzeżenie gdy > prowizja), „Rozliczenia kurierów”: kto ile ma oddać, historia paragonów, „Oznacz wpłatę” (symulacja) | zrobione, 4 testy + 1 test kalkulatora |
 
-Wszystkie historyjki MVP są zrobione. Razem 125 testów (`./mvnw test`). B2B jest poza MVP.
+Wszystkie historyjki MVP są zrobione. Razem 150 testów (`./mvnw test`). B2B jest poza MVP.
 
 ## Wymagania
 - Java 21 (sprawdź: `java -version`)
@@ -168,6 +170,19 @@ Zacznij od czystej bazy: zatrzymaj aplikację, usuń `data/`, uruchom ponownie.
 3. **KA3** zaloguj się danymi kandydata → żółty komunikat „Konto kuriera nie jest jeszcze aktywne”.
 4. **KA4** jako `admin@kaucjarz.demo`: przy przycisku „Kurierzy” licznik 1 → „Akceptuj”.
 5. **KA5** zaloguj się jako kandydat → „Moje kursy”. Admin widzi go teraz w liście kurierów przy przypisywaniu zleceń.
+
+## Jak sprawdzić US-KUR-04 i US-ADM-04 ręcznie
+Przykład: 40 PET + 10 puszek + 5 szkła = 55 szt., kaucja 30,00 zł. Klient dostaje 30,00 − 5,50 (prowizja 0,10 zł/szt.) = **24,50 zł**,
+kurier zatrzymuje 55 × 0,05 = **2,75 zł** i oddaje firmie **27,25 zł**. Firmie zostaje 5,50 − 2,75 = 2,75 zł.
+1. **US-KUR-04 KA3** jako `kurier@kaucjarz.demo`: na górze „Do rozliczenia w punkcie zwrotu” jest zlecenie z demo (odebrane wczoraj).
+2. **KA4, KA5** „Rozlicz paragon” → spróbuj bez zdjęcia (błąd) → wpisz 40 / 10 / 5, wybierz dowolny plik JPG/PNG/PDF → „Rozlicz paragon” → komunikat z kwotami i „Do oddania firmie”.
+3. **KA1** kurs na dziś → „Odbiór” → zaznacz worki, wybierz „Do punktu zwrotu” → zlecenie pojawia się w „Do rozliczenia w punkcie zwrotu”.
+4. **KA2** jako admin → „Hub”: tego zlecenia nie ma; wpisanie kodu jego worka → „rozlicza kurier w punkcie zwrotu”.
+5. **KA8** jako `klient2@kaucjarz.demo` (Tomasz) → szczegóły zlecenia → „Rozliczone w punkcie zwrotu (paragon z automatu)”, bez udziału kuriera.
+6. **US-ADM-04 KA3–KA5** jako admin → „Rozliczenia kurierów”: Kasia (z demo) i Marek → wejdź → historia z nazwą pliku paragonu → „Oznacz wpłatę” → kwota spada do 0 zł, kurier widzi wpłatę.
+7. **KA1, KA2** „Cennik” → „Stawka kuriera w punkcie zwrotu” → ustaw 0,20 → ostrzeżenie „Firma dopłaca…”.
+
+Nowe kolumny i tabele dodaje Hibernate sam (`ddl-auto=update`), więc nie trzeba usuwać `data/`. Przy każdym starcie, gdy Marek nie ma nic do rozliczenia, demo dodaje mu nowe zlecenie czekające na paragon.
 
 ## Baza danych
 Plik `data/kaucjarz.mv.db` (powstaje przy pierwszym starcie). Kody worków (KW-100001, KW-100002 …) nadaje aplikacja po kolei i są unikalne w całej bazie.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Panel admina (tylko rola ADMIN). US-ADM-01: przypisywanie, US-ADM-02: hub, US-ADM-03: cennik i strefy,
-  US-KUR-03: zgłoszenia kurierów. Przejścia jako kafle (style w css/aplikacja.css).
+  US-KUR-03: zgłoszenia kurierów, US-ADM-04: rozliczenia z kurierami. Przejścia jako kafle (style w css/aplikacja.css).
 -->
 <html lang="pl" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmenty/uklad :: head('Panel admina')}"></head>
@@ -54,6 +54,15 @@
                 <span><span class="kafel-tytul">Kurierzy
                         <span th:if="${zgloszeniaKurierow > 0}" class="badge rounded-pill text-bg-warning" th:text="${zgloszeniaKurierow}">1</span></span>
                       <span class="kafel-opis">Zgłoszenia i konta</span></span>
+                <i class="bi bi-chevron-right kafel-strzalka"></i>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <!-- US-ADM-04 KA3 -->
+            <a th:href="@{/admin/rozliczenia-kurierow}" class="kafel">
+                <span class="kafel-ikona"><i class="bi bi-cash-coin"></i></span>
+                <span><span class="kafel-tytul">Rozliczenia kurierów</span>
+                      <span class="kafel-opis">Kaucje z punktów zwrotu do oddania firmie</span></span>
                 <i class="bi bi-chevron-right kafel-strzalka"></i>
             </a>
         </div>

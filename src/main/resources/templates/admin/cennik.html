@@ -2,6 +2,7 @@
 <!--
   US-ADM-03: cennik. Zapis tworzy nową wersję (KA1); stare rozliczenia się nie zmieniają (KA2).
   KA6: ostrzeżenie, gdy stała opłata > 0,50 zł (kaucja najtańszego opakowania).
+  US-ADM-04 KA1, KA2: stawka kuriera za sztukę rozliczoną w punkcie zwrotu (osobny formularz).
 -->
 <html lang="pl" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmenty/uklad :: head('Cennik')}"></head>
@@ -37,6 +38,21 @@
         <input type="text" id="wartosc" name="wartosc" th:value="${wartosc}" class="form-control" style="max-width: 10rem">
         <button type="submit" class="btn btn-success mt-3"><i class="bi bi-check2"></i>Zapisz nową stawkę</button>
         <p class="small text-muted mt-2 mb-0">Nowa stawka dotyczy rozliczeń zatwierdzanych od teraz. Już rozliczone zlecenia zachowują swoją stawkę.</p>
+    </form>
+
+    <!-- US-ADM-04 KA1, KA2 -->
+    <form th:action="@{/admin/cennik/kurier}" method="post" class="card card-body shadow-sm mt-3 mb-4">
+        <h2 class="h5">Stawka kuriera w punkcie zwrotu</h2>
+        <p class="small mb-2">Gdy kurier sam odda worki w sklepie lub butelkomacie, zatrzymuje tę kwotę za każdą sztukę z paragonu,
+            a resztę kaucji oddaje firmie. Udział kuriera pochodzi z prowizji firmy: klient dostaje tyle samo co po hubie.</p>
+        <p class="mb-2">Obowiązuje: <strong th:text="${@kwoty.zl(stawkaKuriera)} + '/szt.'">0,05 zł/szt.</strong></p>
+        <div th:if="${ostrzezenieKuriera}" class="alert alert-warning py-2">
+            Uwaga: stawka kuriera jest wyższa niż prowizja za sztukę. Firma dopłaca do każdego rozliczenia w punkcie zwrotu.
+        </div>
+        <label for="wartoscKuriera" class="form-label">Kwota za sztukę w zł (np. 0,05)</label>
+        <input type="text" id="wartoscKuriera" name="wartoscKuriera" th:value="${wartoscKuriera}" class="form-control" style="max-width: 10rem">
+        <button type="submit" class="btn btn-success mt-3"><i class="bi bi-check2"></i>Zapisz stawkę kuriera</button>
+        <p class="small text-muted mt-2 mb-0">Dotyczy paragonów rozliczanych od teraz.</p>
     </form>
 </main>
 </body>

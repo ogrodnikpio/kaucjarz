@@ -44,9 +44,13 @@ public class PrzeliczenieService {
                 .orElseGet(() -> new Cennik(ModelProwizji.STALA_ZA_SZTUKE, DOMYSLNA_STAWKA_GROSZY, Instant.EPOCH));
     }
 
-    /** Czy wynik worka można jeszcze zapisać/poprawić (KA5: po rozliczeniu nie). */
+    /**
+     * Czy wynik worka można jeszcze zapisać/poprawić (KA5: po rozliczeniu nie).
+     * Zlecenia wiezione do punktu zwrotu rozlicza kurier, nie hub (US-KUR-04 KA2).
+     */
     public static boolean moznaPrzeliczac(Zlecenie z) {
-        return z.getStatus() == StatusZlecenia.ODEBRANE || z.getStatus() == StatusZlecenia.PRZELICZONE;
+        return !z.isDoPunktuZwrotu()
+                && (z.getStatus() == StatusZlecenia.ODEBRANE || z.getStatus() == StatusZlecenia.PRZELICZONE);
     }
 
     /** KA2, KA3, KA5. */
@@ -56,6 +60,10 @@ public class PrzeliczenieService {
         Zlecenie z = w.getZlecenie();
         if (!w.isOdebrany()) {   // Z-6: worek, którego kurier nie zabrał, nie trafia do huba
             throw new IllegalStateException("Worek " + kod + " nie został odebrany przez kuriera.");
+        }
+        if (z.isDoPunktuZwrotu()) {   // US-KUR-04 KA2
+            throw new IllegalStateException("Worki zlecenia " + z.getNumer()
+                    + " rozlicza kurier w punkcie zwrotu, nie hub.");
         }
         if (!moznaPrzeliczac(z)) {
             throw new IllegalStateException("Zlecenie " + z.getNumer() + " ma status „"

@@ -38,6 +38,8 @@ public class FormularzOdbioru {
     private List<WierszWorka> worki = new ArrayList<>();
     /** Wymagana, gdy kurier zabiera mniej worków, niż zamówiono (KA3). */
     private String notatka;
+    /** Dokąd kurier wiezie worki (US-KUR-04 KA1); domyślnie hub. */
+    private CelDostawy cel = CelDostawy.HUB;
 
     /** Pusty formularz z wierszami dla worków zlecenia (nic niezaznaczone). */
     public static FormularzOdbioru dla(List<Worek> workiZlecenia) {
@@ -50,4 +52,6 @@ public class FormularzOdbioru {
     public void setWorki(List<WierszWorka> worki) { this.worki = worki; }
     public String getNotatka() { return notatka; }
     public void setNotatka(String notatka) { this.notatka = notatka == null ? null : notatka.trim(); }
+    public CelDostawy getCel() { return cel; }
+    public void setCel(CelDostawy cel) { this.cel = cel == null ? CelDostawy.HUB : cel; }
 }

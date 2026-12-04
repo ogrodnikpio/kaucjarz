@@ -5,6 +5,7 @@
   Kurier zaznacza checkboxem worki, które zabiera, i porównuje kod na worku z kodem na liście.
   Formularz 2: „Nie udało się odebrać”: powód z listy.
   Kurier NIE liczy opakowań (Z-1): w formularzu nie ma pól na liczbę butelek.
+  US-KUR-04 KA1: kurier wybiera, dokąd wiezie worki: do huba albo do punktu zwrotu (wtedy sam rozlicza paragon).
 -->
 <html lang="pl" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmenty/uklad :: head('Odbiór')}"></head>
@@ -62,7 +63,20 @@
                    maxlength="200" placeholder="np. klient wydał 2 zamiast 3">
             <div class="invalid-feedback" th:errors="*{notatka}">błąd</div>
         </div>
-        <p class="small text-muted">Nie licz i nie przesypuj opakowań. Liczymy je w hubie.</p>
+        <!-- US-KUR-04 KA1: cel dostawy, domyślnie hub -->
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6 mb-1">Dokąd wieziesz worki?</legend>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" th:field="*{cel}" value="HUB" id="celHub">
+                <label class="form-check-label" for="celHub">Do huba <span class="small text-muted">(liczymy u nas)</span></label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" th:field="*{cel}" value="PUNKT_ZWROTU" id="celPunkt">
+                <label class="form-check-label" for="celPunkt">Do punktu zwrotu
+                    <span class="small text-muted">(sklep lub butelkomat; potem wpiszesz paragon i zatrzymasz swój udział)</span></label>
+            </div>
+        </fieldset>
+        <p class="small text-muted">Nie licz i nie przesypuj opakowań u klienta. Policzy je hub albo automat w punkcie zwrotu.</p>
         <button type="submit" class="btn btn-success w-100"><i class="bi bi-check2-circle"></i>Potwierdź odbiór</button>
     </form>
 

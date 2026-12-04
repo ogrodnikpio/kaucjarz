@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  US-KUR-04 KA4, KA5: kurier przepisuje liczby sztuk z paragonu automatu i dołącza zdjęcie paragonu.
+  enctype="multipart/form-data" jest potrzebne, żeby przeglądarka wysłała plik.
+  Zdjęcie to mock: zapisujemy tylko nazwę pliku.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Rozlicz paragon')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 560px" th:with="z=${zlecenie}">
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/kurier}, 'Moje kursy')}"></a>
+    <h1 class="h4 mt-2 mb-1">Rozlicz paragon</h1>
+    <p class="text-muted small mb-3">
+        <span th:text="${z.numer}">ZL-000001</span> · <span th:text="${z.ulica}">Grunwaldzka 10/4</span> ·
+        worki: <span th:text="${z.liczbaOdebranychWorkow}">2</span>
+    </p>
+
+    <form th:action="@{/kurier/zlecenia/{id}/paragon(id=${z.id})}" th:object="${formularz}" method="post"
+          enctype="multipart/form-data" novalidate class="card card-body shadow-sm mb-3">
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2">
+            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">błąd</div>
+        </div>
+
+        <p class="small mb-2">Przepisz z paragonu, ile sztuk przyjął automat. Odrzuconych opakowań nie wpisuj.</p>
+        <div class="row g-2 mb-3">
+            <div class="col-4">
+                <label for="pet" class="form-label small">PET do 3 l</label>
+                <input type="number" min="0" th:field="*{pet}" class="form-control" th:errorclass="is-invalid" inputmode="numeric">
+                <div class="invalid-feedback" th:errors="*{pet}">błąd</div>
+            </div>
+            <div class="col-4">
+                <label for="puszki" class="form-label small">Puszki do 1 l</label>
+                <input type="number" min="0" th:field="*{puszki}" class="form-control" th:errorclass="is-invalid" inputmode="numeric">
+                <div class="invalid-feedback" th:errors="*{puszki}">błąd</div>
+            </div>
+            <div class="col-4">
+                <label for="szklo" class="form-label small">Szkło wielor.</label>
+                <input type="number" min="0" th:field="*{szklo}" class="form-control" th:errorclass="is-invalid" inputmode="numeric">
+                <div class="invalid-feedback" th:errors="*{szklo}">błąd</div>
+            </div>
+        </div>
+
+        <label for="zdjecie" class="form-label">Zdjęcie paragonu <span class="small text-muted">(JPG, PNG albo PDF, do 5 MB)</span></label>
+        <!-- capture="environment": na telefonie od razu otwiera aparat -->
+        <input type="file" id="zdjecie" name="zdjecie" class="form-control" accept="image/jpeg,image/png,application/pdf"
+               capture="environment">
+        <p class="small text-muted mt-1">Wersja demonstracyjna: zapisujemy tylko nazwę pliku, samo zdjęcie nie jest przechowywane.</p>
+
+        <div class="alert alert-light border small mb-3">
+            Zatrzymujesz <strong th:text="${@kwoty.zl(stawkaKuriera)} + '/szt.'">0,05 zł/szt.</strong> z kaucji,
+            resztę oddajesz firmie. Klient dostanie kaucję minus prowizję, tak samo jak po hubie.
+        </div>
+        <button type="submit" class="btn btn-success w-100"><i class="bi bi-receipt"></i>Rozlicz paragon</button>
+    </form>
+</main>
+</body>
+</html>

@@ -38,6 +38,7 @@ class KursyKurieraTest {
     static final RequestPostProcessor MAREK = user("marek@example.com").roles("KURIER");
 
     @Autowired MockMvc mvc;
+    @Autowired pl.kaucjarz.rozliczenie.OperacjaKurieraRepository operacjeKuriera;
     @Autowired ZlecenieRepository zlecenia;
     @Autowired pl.kaucjarz.zlecenie.WorekRepository worki;
     @Autowired pl.kaucjarz.rozliczenie.OperacjaSaldaRepository operacjeSalda;
@@ -51,6 +52,7 @@ class KursyKurieraTest {
 
     @BeforeEach
     void przygotuj() {
+        operacjeKuriera.deleteAll();   // saldo kuriera (US-KUR-04) wskazuje na zlecenia i konta
         operacjeSalda.deleteAll();
         rozliczeniaRepo.deleteAll();
         worki.deleteAll();     // worki wskazują na zlecenia, więc najpierw one

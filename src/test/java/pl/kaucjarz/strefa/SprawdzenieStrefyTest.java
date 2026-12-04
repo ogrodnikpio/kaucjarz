@@ -28,6 +28,7 @@ import pl.kaucjarz.zlecenie.ZlecenieRepository;
 class SprawdzenieStrefyTest {
 
     @Autowired MockMvc mvc;
+    @Autowired pl.kaucjarz.rozliczenie.OperacjaKurieraRepository operacjeKuriera;
     @Autowired StrefaRepository strefy;
     @Autowired ZlecenieRepository zlecenia;
     @Autowired pl.kaucjarz.zlecenie.WorekRepository worki;
@@ -36,6 +37,7 @@ class SprawdzenieStrefyTest {
 
     @BeforeEach
     void przygotujStrefy() {
+        operacjeKuriera.deleteAll();   // saldo kuriera (US-KUR-04) wskazuje na zlecenia i konta
         operacjeSalda.deleteAll();
         rozliczeniaRepo.deleteAll();
         worki.deleteAll();     // worki wskazują na zlecenia, więc najpierw one

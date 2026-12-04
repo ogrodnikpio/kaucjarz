@@ -34,4 +34,13 @@ public final class Kalkulator {
         prowizja = Math.min(prowizja, brutto);
         return new Wynik(kopia, odrzucone, brutto, prowizja, brutto - prowizja);
     }
+
+    /**
+     * Udział kuriera przy rozliczeniu w punkcie zwrotu (Z-10, US-ADM-04): stawka × przyjęte sztuki,
+     * ale nie więcej niż kaucja brutto, więc dług kuriera nigdy nie jest ujemny.
+     * Udział pochodzi z prowizji firmy, więc kwota netto klienta się nie zmienia (decyzja Piotra 2026-12-04).
+     */
+    public static long udzialKuriera(int sztuk, int stawkaGroszy, long bruttoGroszy) {
+        return Math.min((long) sztuk * stawkaGroszy, bruttoGroszy);
+    }
 }

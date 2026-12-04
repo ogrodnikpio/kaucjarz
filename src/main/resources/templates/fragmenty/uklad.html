@@ -56,6 +56,11 @@
                     <a th:href="@{/klient/historia}" class="nav-link"
                        th:classappend="${#strings.startsWith(s, '/klient/historia') or #strings.startsWith(s, '/klient/saldo')} ? 'active'"><i class="bi bi-wallet2"></i>Rozliczenia</a>
                 </li>
+                <!-- Kurier: US-KUR-04 KA6 -->
+                <li sec:authorize="hasRole('KURIER')" class="nav-item">
+                    <a th:href="@{/kurier/rozliczenie}" class="nav-link"
+                       th:classappend="${#strings.startsWith(s, '/kurier/rozliczenie')} ? 'active'"><i class="bi bi-cash-coin"></i>Rozliczenie</a>
+                </li>
                 <!-- Admin -->
                 <li sec:authorize="hasRole('ADMIN')" class="nav-item">
                     <a th:href="@{/admin/zlecenia}" class="nav-link"

@@ -91,6 +91,14 @@ public class Zlecenie {
     @Column(name = "notatka_kuriera", length = 200)
     private String notatkaKuriera;
 
+    /**
+     * Dokąd kurier wiezie worki (Z-10, US-KUR-04 KA1). Puste w zleceniach sprzed tej zmiany i przed odbiorem;
+     * getter traktuje puste jak HUB. EnumType.STRING: w bazie zapisuje się nazwa, np. PUNKT_ZWROTU.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cel_dostawy", length = 20)
+    private CelDostawy celDostawy;
+
     /** Powód podany przez kuriera przy nieudanym odbiorze (US-B2C-04 KA5, ustawi go US-KUR-02). */
     @Column(name = "powod_nieodebrania", length = 200)
     private String powodNieodebrania;
@@ -159,14 +167,36 @@ public class Zlecenie {
         zmienStatus(StatusZlecenia.PRZYPISANE, teraz);
     }
 
-    /** US-KUR-02 KA1: PRZYPISANE -> ODEBRANE. Worki zapisuje OdbiorService. */
-    void potwierdzOdbior(int liczbaOdebranych, String notatka, Instant teraz) {
+    /** US-KUR-02 KA1: PRZYPISANE -> ODEBRANE z wybranym celem (US-KUR-04 KA1). Worki zapisuje OdbiorService. */
+    void potwierdzOdbior(int liczbaOdebranych, String notatka, CelDostawy cel, Instant teraz) {
         if (status != StatusZlecenia.PRZYPISANE) {
             throw new IllegalStateException("Odbiór można potwierdzić tylko w statusie PRZYPISANE, a jest " + status);
         }
         this.liczbaOdebranychWorkow = liczbaOdebranych;
         this.notatkaKuriera = notatka;
+        this.celDostawy = cel == null ? CelDostawy.HUB : cel;
         zmienStatus(StatusZlecenia.ODEBRANE, teraz);
+    }
+
+    /** Czy kurier sam rozlicza to zlecenie w punkcie zwrotu (Z-10). */
+    public boolean isDoPunktuZwrotu() {
+        return celDostawy == CelDostawy.PUNKT_ZWROTU;
+    }
+
+    /** Czy kurier może teraz rozliczyć paragon (US-KUR-04 KA3, KA7). */
+    public boolean czekaNaParagon() {
+        return status == StatusZlecenia.ODEBRANE && isDoPunktuZwrotu();
+    }
+
+    /**
+     * US-KUR-04 KA4: ODEBRANE -> ROZLICZONE bez kroku PRZELICZONE (liczył automat w punkcie zwrotu).
+     * Rozliczenie, saldo klienta i saldo kuriera zapisuje PunktZwrotuService.
+     */
+    public void oznaczRozliczoneWPunkcie(Instant teraz) {
+        if (!czekaNaParagon()) {
+            throw new IllegalStateException("Paragon można rozliczyć tylko dla zlecenia odebranego do punktu zwrotu.");
+        }
+        zmienStatus(StatusZlecenia.ROZLICZONE, teraz);
     }
 
     /** US-KUR-02 KA5: PRZYPISANE -> NIEODEBRANE z powodem. Kurier zostaje zapisany do czasu ponownego przypisania. */
@@ -229,10 +259,16 @@ public class Zlecenie {
     public Integer getLiczbaOdebranychWorkow() { return liczbaOdebranychWorkow; }
     public String getNotatkaKuriera() { return notatkaKuriera; }
     public List<ZmianaStatusu> getHistoria() { return historia; }
+    public CelDostawy getCelDostawy() { return celDostawy == null ? CelDostawy.HUB : celDostawy; }
 
     /** Tylko dla testów i seeda: ustawia kuriera bez sprawdzania statusu. */
     public void przypiszKurieraDemo(Konto kurier) {
         this.kurier = kurier;
+    }
+
+    /** Tylko dla testów i seeda: odbiór z wybranym celem bez formularza (US-KUR-04). */
+    public void odebranoDemo(CelDostawy cel, Instant kiedy) {
+        potwierdzOdbior(liczbaWorkow, null, cel, kiedy);
     }
 
     /** Tylko dla testów i seeda: symuluje kroki, których ekrany jeszcze nie istnieją. */

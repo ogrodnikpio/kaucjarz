@@ -1,6 +1,6 @@
 # Kaucjarz: wymagania (wersja 0.3)
 
-> Status: zakres MVP ustalony (B2C + kurier + admin). Wszystkie założenia Z-1 … Z-9 potwierdzone. Wszystkie historyjki MVP zaimplementowane (stan 2026-12-04). Zmiany w sekcji 10.
+> Status: zakres MVP ustalony (B2C + kurier + admin). Wszystkie założenia Z-1 … Z-10 potwierdzone. Wszystkie historyjki MVP zaimplementowane (stan 2026-12-04). Zmiany w sekcji 10.
 > Data: 2026-12-03
 
 ## 1. Wizja produktu
@@ -30,7 +30,7 @@
 ## 4. Role
 - **Klient B2C**: osoba prywatna zamawiająca odbiór.
 - **Klient B2B**: firma (HoReCa, biuro, organizator eventu) z cyklicznym lub jednorazowym odbiorem.
-- **Kurier**: odbiera worki, potwierdza odbiór.
+- **Kurier**: odbiera worki, potwierdza odbiór; wiezie je do huba albo sam rozlicza w punkcie zwrotu i oddaje firmie kaucję minus swój udział (Z-10).
 - **Operator / Admin**: przypisuje kursy, liczy opakowania, rozlicza salda, zarządza strefami i cennikiem.
 
 ## 5. Wymagania funkcjonalne
@@ -50,12 +50,14 @@
 | Z-7 **(decyzja, zmieniona 2026-12-04)** | Konto admina jest **tworzone w seedzie**. Klient zakłada konto sam (US-B2C-01). Kurier **składa zgłoszenie** ze strony startowej (US-KUR-03): konto powstaje jako nieaktywne i można się na nie zalogować dopiero po akceptacji przez admina. Kurierzy demo nadal są w seedzie. | Firma musi zweryfikować kuriera, zanim dostanie kursy i adresy klientów; strona startowa ma zachęcać też kurierów (prośba Piotra). | US-B2C-01, US-B2C-09, US-KUR-01, US-KUR-03, US-ADM-01 |
 | Z-8 **(decyzja)** | Kwoty przechowujemy **w groszach (liczby całkowite)**, nie w `double`. | Unika błędów zaokrągleń przy rozliczeniach. | US-B2C-05, US-ADM-02 |
 | Z-9 **(decyzja)** | Klient może anulować zlecenie bezpłatnie **do 20:00 dnia poprzedzającego odbiór**, o ile nie zostało odebrane. Później anulowanie jest zablokowane. | Lista kursów na dany dzień jest wtedy stała, a kurier nie jedzie na próżno. Bez opłat za anulowanie, bo w MVP nie ma płatności. | US-B2C-08, US-KUR-01 |
+| Z-10 **(decyzja, 2026-12-04)** | Kurier ma **drugi tryb pracy**: po odbiorze sam wybiera, czy wiezie worki **do huba** (jak dotąd, liczy operator [Z-1]), czy **do punktu zwrotu** (sklep, butelkomat, punkt przyjmujący duże ilości). W punkcie zwrotu liczy automat, a kurier wpisuje w aplikacji liczby sztuk z paragonu i dołącza zdjęcie paragonu (w MVP mock: zapisujemy tylko nazwę pliku). Klient dostaje na saldo **netto według cennika, tak samo jak po hubie**. Kurier zatrzymuje swój **udział = stawka kuriera × przyjęte sztuki** (stawkę ustawia admin, domyślnie 0,05 zł/szt.), który **pochodzi z prowizji firmy**. Resztę kaucji (brutto − udział) kurier jest winny firmie: to **saldo kuriera**, które admin zeruje, oznaczając wpłatę (mock). | Kurier nie musi jechać do huba, gdy punkt zwrotu jest po drodze; klient nie traci na tym, którędy pojedzie kurier. Paragon z automatu jest dowodem liczby sztuk. | US-KUR-02, US-KUR-04, US-ADM-02, US-ADM-03, US-ADM-04, US-B2C-04, US-B2C-05 |
 
 **Cykl życia zlecenia (wspólny dla wszystkich historyjek):**
 `ZAMÓWIONE → PRZYPISANE → ODEBRANE → PRZELICZONE → ROZLICZONE`
 oraz gałęzie:
 - `PRZYPISANE → NIEODEBRANE → (admin przypisuje ponownie) PRZYPISANE`,
 - `ZAMÓWIONE / PRZYPISANE → ANULOWANE` (klient, US-B2C-08; stan końcowy).
+- `ODEBRANE → ROZLICZONE` bez kroku PRZELICZONE, gdy kurier rozliczył worki w punkcie zwrotu (Z-10, US-KUR-04).
 - PRZELICZONE = operator wpisał wyniki dla wszystkich worków, ale ich jeszcze nie zatwierdził.
 - ROZLICZONE = operator zatwierdził przeliczenie i kwota netto trafiła na saldo klienta.
 
@@ -238,6 +240,21 @@ oraz gałęzie:
 - **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
 - **Uwagi:** wybór wariantu „zgłoszenie, admin akceptuje” przez Piotra 2026-12-04. Bez weryfikacji dokumentów i umów (poza MVP). Dzielnica jest tylko informacją dla admina; przypisanie dalej jest ręczne.
 
+### US-KUR-04 Rozliczenie worków w punkcie zwrotu
+- **Rola:** Kurier
+- **Historyjka:** Jako kurier chcę sam oddać odebrane worki w punkcie zwrotu (sklep, butelkomat, punkt dla dużych ilości) i rozliczyć paragon w aplikacji, aby nie jechać do huba, gdy punkt jest po drodze, i od razu zarobić swój udział.
+- **Kryteria akceptacji:**
+  1. **Given** potwierdzam odbiór (US-KUR-02), **When** w polu „Dokąd wieziesz worki” wybieram „Do huba” (domyślnie) albo „Do punktu zwrotu” i zapisuję, **Then** zlecenie jest ODEBRANE z zapisanym celem. Przy „Do huba” wszystko działa jak dotąd (US-ADM-02).
+  2. **Given** zlecenie ODEBRANE z celem „punkt zwrotu”, **When** admin otwiera „Hub”, **Then** tego zlecenia nie ma na liście, a wyszukanie jego worka po kodzie pokazuje komunikat, że worki rozlicza kurier w punkcie zwrotu; wyniku worka nie da się zapisać.
+  3. **Given** mam zlecenia ODEBRANE z celem „punkt zwrotu” (także z poprzednich dni), **When** otwieram „Moje kursy”, **Then** u góry widzę sekcję „Do rozliczenia w punkcie zwrotu” z przyciskiem „Rozlicz paragon” przy każdym zleceniu.
+  4. **Given** formularz paragonu, **When** wpisuję liczby przyjętych sztuk per typ z paragonu (PET, puszka, szkło wielorazowe; liczby całkowite ≥ 0, razem więcej niż 0), dołączam zdjęcie paragonu (JPG, PNG albo PDF, do 5 MB) i zapisuję, **Then** zlecenie przechodzi z ODEBRANE na ROZLICZONE, na saldzie klienta pojawia się kwota netto według aktualnego cennika [Z-2] (tak samo jak po hubie), a ja widzę podsumowanie: kaucja z paragonu (brutto), mój udział (stawka kuriera × sztuki, US-ADM-04) i kwota do oddania firmie (brutto − udział).
+  5. **Given** nie dołączyłem zdjęcia, plik ma zły typ albo wszystkie liczby są 0, **When** zapisuję, **Then** widzę błąd i nic się nie zapisuje.
+  6. **Given** rozliczyłem paragony, **When** otwieram „Moje rozliczenie z firmą”, **Then** widzę kwotę, którą mam oddać firmie (suma kwot z paragonów minus wpłaty oznaczone przez admina, US-ADM-04), i historię operacji z datą, numerem zlecenia i kwotą.
+  7. **Given** zlecenie innego kuriera, **When** próbuję rozliczyć jego paragon (np. przez adres URL), **Then** dostaję odmowę dostępu; **Given** zlecenie z celem „hub” albo już rozliczone, **Then** formularz się nie pokazuje i nic się nie zapisuje.
+  8. **Given** klient otwiera szczegóły zlecenia rozliczonego w punkcie zwrotu (US-B2C-04) albo historię (US-B2C-05), **When** patrzy na rozliczenie, **Then** widzi przyjęte sztuki, brutto, prowizję i netto z dopiskiem „rozliczone w punkcie zwrotu (paragon z automatu)”; udziału kuriera nie widzi.
+- **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
+- **Uwagi:** decyzje Piotra z 2026-12-04 (Z-10). Kurier wybiera tryb przy każdym kursie. Liczy automat w punkcie, nie kurier pod drzwiami [Z-1 bez zmian]. Zdjęcie paragonu to mock: zapisujemy tylko nazwę pliku, treści nie przechowujemy. Rozliczenie jest od razu ROZLICZONE, bez zatwierdzania przez admina (admin widzi paragony w US-ADM-04). Opakowania odrzucone przez automat nie są modelowane: kurier sam wiezie je do huba albo do utylizacji (**Won't** w tej iteracji); w rozliczeniu klienta liczba odrzuconych wynosi 0. Wybór konkretnego punktu zwrotu: **Won't**. Zdjęcie odrzuconych opakowań jako dowód: **Could**. Zmiana decyzji „punkt → hub” po odbiorze: **Could**.
+
 ---
 
 ## 5.4 Operator / Admin
@@ -279,6 +296,19 @@ oraz gałęzie:
   6. **Given** ustawiam prowizję, **When** stała opłata jest wyższa niż kaucja najtańszego opakowania (0,50 zł), **Then** widzę ostrzeżenie, że klient mógłby dostać 0 lub mniej (system nie dopuszcza ujemnej kwoty netto).
 - **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
 - **Uwagi:** wartości kaucji (0,50 / 0,50 / 1,00 zł) wynikają z prawa i są stałymi w kodzie, nie w cenniku admina. Stała opłata przyjmowana w zakresie 0,00–10,00 zł, procent 0–100 (liczba całkowita). Ostrzeżenie KA6 nie blokuje zapisu. Kod z wyłączonej strefy można dodać do nowej strefy; ponowne włączenie starej jest wtedy blokowane (KA5).
+
+### US-ADM-04 Stawka kuriera i rozliczenia z kurierami
+- **Rola:** Admin
+- **Historyjka:** Jako admin chcę ustawiać, ile kurier zatrzymuje za sztukę rozliczoną w punkcie zwrotu, i widzieć, ile każdy kurier jest winny firmie, aby odebrać od kurierów pieniądze klientów.
+- **Kryteria akceptacji:**
+  1. **Given** jestem w „Cennik”, **When** ustawiam stawkę kuriera za sztukę w punkcie zwrotu (0,00–10,00 zł, domyślnie 0,05 zł) i zapisuję, **Then** nowa stawka obowiązuje dla paragonów rozliczanych od tej chwili, a wcześniejsze rozliczenia zachowują swoją stawkę i kwoty.
+  2. **Given** model prowizji to stała opłata, **When** stawka kuriera jest wyższa niż ta opłata, **Then** na ekranie „Cennik” widzę ostrzeżenie, że firma dopłaca do rozliczeń w punkcie zwrotu (zapis nie jest blokowany).
+  3. **Given** otwieram „Rozliczenia kurierów”, **When** strona się ładuje, **Then** widzę kurierów, którzy mają cokolwiek do oddania, z imieniem, e-mailem i kwotą, oraz sumę do odebrania od wszystkich kurierów.
+  4. **Given** wchodzę w kuriera, **When** oglądam jego historię, **Then** widzę paragony (data, numer zlecenia, przyjęte sztuki, brutto, udział kuriera, kwota do oddania, nazwa pliku zdjęcia paragonu) i wpłaty.
+  5. **Given** kurier ma do oddania kwotę > 0, **When** klikam „Oznacz wpłatę” i potwierdzam, **Then** powstaje operacja wpłaty na całą kwotę (symulacja, bez prawdziwego przelewu), a kwota do oddania spada do 0 zł i kurier widzi wpłatę w „Moje rozliczenie z firmą” (US-KUR-04 KA6).
+  6. **Given** kurier ma do oddania 0 zł, **When** próbuję oznaczyć wpłatę (np. przez adres URL), **Then** widzę komunikat i nic się nie zapisuje.
+- **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
+- **Uwagi:** wpłata zawsze na całą kwotę, jak wypłata klienta (US-B2C-06). Stawka kuriera jest wersjonowana jak cennik; jej wartość i udział są kopiowane do rozliczenia. Udział kuriera nigdy nie przekracza kaucji brutto. Weryfikacja zdjęcia paragonu przez admina i korekta rozliczenia: poza MVP (**Could**).
 
 ---
 
@@ -326,6 +356,9 @@ oraz gałęzie:
 | 2026-12-04 | Numer rachunku sprawdzany tylko co do formatu (26 cyfr), zapisywane 4 ostatnie cyfry; przelew symulowany. | Bez prawdziwych płatności i bez przechowywania pełnych danych (RODO, minimum danych). | Walidacja sumy kontrolnej IBAN, zapis pełnego numeru |
 | 2026-12-04 | Jeden zapamiętany adres w koncie klienta, zapisywany przy udanym zamówieniu (checkbox domyślnie zaznaczony), z przyciskiem „Usuń zapisany adres”; zlecenie dostaje kopię adresu (US-B2C-10, prośba Piotra). | Najmniej kliknięć dla klienta i brak osobnego ekranu; klient może adres usunąć (RODO, minimum danych); stare zlecenia się nie zmieniają. | Książka kilku adresów, osobny ekran „Mój adres” w profilu, podpowiadanie adresu z ostatniego zlecenia (nie da się go usunąć bez usuwania zlecenia) |
 | 2026-12-04 | Zmiana cennika tworzy nową wersję; stała opłata > 0,50 zł tylko ostrzega, a prowizja jest obcinana do kaucji (netto ≥ 0) (US-ADM-03). | Admin może świadomie ustawić wysoką stawkę, ale klient nigdy nie dopłaca. | Blokada zapisu powyżej 0,50 zł, edycja istniejącego cennika |
+| 2026-12-04 | Drugi tryb kuriera: po odbiorze kurier sam wybiera hub albo punkt zwrotu; w punkcie wpisuje sztuki z paragonu i dołącza zdjęcie (mock); zlecenie od razu ROZLICZONE (Z-10, US-KUR-04, decyzja Piotra). | Szybciej, gdy punkt jest po drodze; paragon z automatu jest dowodem liczby sztuk. | Tryb ustawiany przez admina dla strefy, zatwierdzanie każdego paragonu przez admina |
+| 2026-12-04 | Udział kuriera = stała stawka za sztukę ustawiana przez admina (domyślnie 0,05 zł), **pobierany z prowizji firmy**; klient dostaje netto jak po hubie; reszta kaucji to dług kuriera (saldo kuriera = suma operacji), zerowany wpłatą oznaczaną przez admina (mock) (US-ADM-04, wybór Piotra). | Klient nie traci na tym, którędy pojedzie kurier; jedna kwota netto łatwa do wytłumaczenia. | Udział potrącany z kwoty klienta, procent od kaucji dla kuriera, częściowe wpłaty |
+| 2026-12-04 | Odrzucone przez automat opakowania, zdjęcie odrzuconych i wybór konkretnego punktu zwrotu nie są modelowane (Won't/Could w US-KUR-04). | Kurier sam decyduje, co z nimi zrobi (hub albo utylizacja) i gdzie jedzie; to nie zmienia przepływu pieniędzy. | Rejestr punktów zwrotu, zwrot odrzuconych do huba w aplikacji |
 
 ## 10. Zmiany względem v0.2
 **Zmienione:**
@@ -360,6 +393,11 @@ oraz gałęzie:
 - US-B2C-10 dodane (2026-12-04, prośba Piotra): zapamiętany adres odbioru; nowy wpis w Dzienniku decyzji.
 
 **Dodane ID historyjek (2026-12-04):** US-B2C-09 Strona startowa zachęcająca do założenia konta (Should), US-KUR-03 Zgłoszenie kandydata na kuriera i akceptacja przez admina (Should), US-B2C-10 Zapamiętany adres odbioru (Should). **Usunięte:** brak.
+
+- Z-10 dodane (2026-12-04, Piotr): drugi tryb pracy kuriera (punkt zwrotu) i saldo kuriera. Cykl życia: nowa gałąź `ODEBRANE → ROZLICZONE`. Sekcja 4: opis roli kuriera. Sekcja 9: trzy nowe wpisy w Dzienniku decyzji.
+- US-KUR-04 dodane: rozliczenie worków w punkcie zwrotu (Should). US-ADM-04 dodane: stawka kuriera i rozliczenia z kurierami (Should). Dotyka US-KUR-02 (wybór celu przy odbiorze), US-ADM-02 (hub pomija zlecenia z punktu zwrotu), US-ADM-03 (ekran „Cennik”), US-B2C-04 i US-B2C-05 (dopisek o punkcie zwrotu).
+
+**Dodane ID historyjek (2026-12-04, później):** US-KUR-04 Rozliczenie worków w punkcie zwrotu (Should), US-ADM-04 Stawka kuriera i rozliczenia z kurierami (Should). **Usunięte:** brak.
 
 ## Zmiany względem v0.1
 **Dodane:**

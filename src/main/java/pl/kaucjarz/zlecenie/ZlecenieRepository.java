@@ -41,6 +41,11 @@ public interface ZlecenieRepository extends JpaRepository<Zlecenie, Long> {
     @EntityGraph(attributePaths = "klient")
     Optional<Zlecenie> findWithKlientById(Long id);
 
+    /** US-KUR-04 KA3: zlecenia kuriera czekające na paragon z punktu zwrotu (także z poprzednich dni). */
+    @EntityGraph(attributePaths = "klient")
+    List<Zlecenie> findByKurierEmailAndStatusAndCelDostawyOrderByDataOdbioruAscIdAsc(
+            String email, StatusZlecenia status, CelDostawy cel);
+
     boolean existsByKurierEmailAndDataOdbioru(String email, java.time.LocalDate dzien);
 
     /**

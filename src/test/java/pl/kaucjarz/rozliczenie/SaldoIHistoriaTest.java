@@ -42,6 +42,7 @@ class SaldoIHistoriaTest {
     static final RequestPostProcessor ANNA = user("anna@example.com").roles("KLIENT");
 
     @Autowired MockMvc mvc;
+    @Autowired pl.kaucjarz.rozliczenie.OperacjaKurieraRepository operacjeKuriera;
     @Autowired ZlecenieRepository zlecenia;
     @Autowired WorekRepository worki;
     @Autowired RozliczenieRepository rozliczenia;
@@ -57,6 +58,7 @@ class SaldoIHistoriaTest {
 
     @BeforeEach
     void przygotuj() {
+        operacjeKuriera.deleteAll();   // saldo kuriera (US-KUR-04) wskazuje na zlecenia i konta
         operacje.deleteAll();
         rozliczenia.deleteAll();
         worki.deleteAll();

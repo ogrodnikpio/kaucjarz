@@ -25,9 +25,10 @@ Projekt zaliczeniowy: odbiór opakowań kaucyjnych spod drzwi. Wymagania: `../wy
 | US-ADM-04 | Stawka kuriera za sztukę w „Cennik” (domyślnie 0,05 zł, z prowizji firmy, ostrzeżenie gdy > prowizja), „Rozliczenia kurierów”: kto ile ma oddać, historia paragonów, „Oznacz wpłatę” (symulacja) | zrobione, 4 testy + 1 test kalkulatora |
 | US-KUR-05 | „Wolne zlecenia”: kurier widzi wszystkie wolne zlecenia (bez ulicy i klienta), filtruje po dniu, strefie i oknie, klika „Biorę”; wygrywa pierwszy (blokada wiersza); „Rezygnuję” do 20:00 dnia przed odbiorem | zrobione, 12 testów |
 | US-B2B-01 | Konto firmowe (B2B): rejestracja firmy (`/rejestracja-firmy`) z nazwą, NIP-em (10 cyfr) i adresem do faktury, karta „Dla firm” na stronie startowej, badge i kafel „Dane firmy i faktury” (`/klient/firma`), oznaczenie `B2B` u admina | zrobione, 7 testów integracyjnych + 4 jednostkowe |
-| ADM-STAT | Dashboard statystyk admina (`/admin/statystyki`): zysk firmy, kaucja brutto, netto klientów, przeliczone opakowania (PET/puszki/szkło/odrzucone), zlecenia wg statusu i B2B, aktywność stref i liczba kont | zrobione, 3 testy integracyjne + 2 jednostkowe |
+| ADM-STAT | Dashboard statystyk admina (`/admin/statystyki` + 4 karty KPI na `/admin`): zysk firmy, kaucja brutto, netto klientów, przeliczone opakowania (PET/puszki/szkło/odrzucone), zlecenia wg statusu i B2B, aktywność stref i liczba kont | zrobione, 3 testy integracyjne + 2 jednostkowe |
+| POW-01 | Powiadomienia w aplikacji (`/powiadomienia` + ikona dzwonka z licznikiem w górnym menu): powiadomienia przy przypisaniu/wzięciu zlecenia, anulowaniu (admin i kurier), rezygnacji kuriera (admin), odbiorze / nieudanym odbiorze, rozliczeniu (hub i punkt zwrotu) oraz akceptacji kuriera | zrobione, 6 testów integracyjnych + 1 jednostkowy |
 
-Wszystkie historyjki MVP są zrobione (plus `US-B2B-01` i `ADM-STAT`). Razem 179 testów (`./mvnw test`).
+Wszystkie historyjki MVP są zrobione (plus `US-B2B-01`, `ADM-STAT` i `POW-01`). Razem 186 testów (`./mvnw test`).
 
 ## Wymagania
 - Java 21 (sprawdź: `java -version`)
@@ -208,6 +209,11 @@ Przy starcie, gdy Tomasz nie ma żadnego wolnego zlecenia, demo dodaje mu 4 nowe
 1. Zaloguj się jako `admin@kaucjarz.demo` (hasło `demo1234`) i na panelu admina kliknij kafel **„Statystyki”** (`/admin/statystyki`).
 2. Widać karty KPI (zysk firmy, kaucja brutto, przyjęte opakowania, liczba zleceń w tym B2B), podział finansów i opakowań, zlecenia według statusu, aktywność stref oraz liczbę kont (B2C, B2B, kurierzy).
 3. Jako klient lub kurier spróbuj wejść na `/admin/statystyki` → „Brak dostępu” (403).
+
+## Jak sprawdzić powiadomienia w aplikacji ręcznie
+1. Zaloguj się jako `admin@kaucjarz.demo` i przypisz zlecenie Anny do kuriera Marka (albo jako `kurier@kaucjarz.demo` weź wolne zlecenie / potwierdź odbiór).
+2. Zaloguj się jako `klient@kaucjarz.demo` (albo `kurier@kaucjarz.demo`) → w górnym menu przy ikonie dzwonka widać żółty licznik nieprzeczytanych powiadomień.
+3. Kliknij dzwonek (`/powiadomienia`) → kliknięcie „Zobacz” oznacza powiadomienie jako przeczytane i przenosi od razu do szczegółów zlecenia/historii; przycisk „Oznacz wszystkie jako przeczytane” zeruje licznik.
 
 ## Baza danych
 Plik `data/kaucjarz.mv.db` (powstaje przy pierwszym starcie). Kody worków (KW-100001, KW-100002 …) nadaje aplikacja po kolei i są unikalne w całej bazie.

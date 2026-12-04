@@ -1,19 +1,33 @@
 package pl.kaucjarz.web;
 
+import java.security.Principal;
+
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import pl.kaucjarz.powiadomienie.PowiadomienieService;
+
 /**
- * Wygląd menu (bez nowego wymagania, uzupełnia US-B2C-04 KA7: menu na każdym ekranie).
- * Każdy widok dostaje "sciezka" (np. "/klient/historia"), żeby menu podświetliło bieżącą zakładkę.
- * Thymeleaf 3.1 nie daje szablonom dostępu do żądania, dlatego przekazujemy samą ścieżkę.
+ * Wspólne atrybuty dla górnego menu: bieżąca ścieżka (podświetlenie zakładki)
+ * oraz licznik nieprzeczytanych powiadomień na ikonie dzwonka.
  */
 @ControllerAdvice
 public class MenuAdvice {
 
+    private final PowiadomienieService powiadomienia;
+
+    public MenuAdvice(PowiadomienieService powiadomienia) {
+        this.powiadomienia = powiadomienia;
+    }
+
     @ModelAttribute("sciezka")
     public String sciezka(HttpServletRequest request) {
         return request.getRequestURI().substring(request.getContextPath().length());
+    }
+
+    @ModelAttribute("nieprzeczytanePowiadomienia")
+    public long nieprzeczytanePowiadomienia(Principal principal) {
+        return principal == null ? 0L : powiadomienia.liczbaNieprzeczytanych(principal.getName());
     }
 }

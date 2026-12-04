@@ -83,6 +83,16 @@
             </ul>
 
             <div class="d-flex align-items-center gap-2 pb-2 pb-md-0">
+                <!-- Dzwonek z powiadomieniami w aplikacji -->
+                <a sec:authorize="isAuthenticated()" th:href="@{/powiadomienia}"
+                   class="btn btn-outline-light btn-sm position-relative"
+                   th:classappend="${s == '/powiadomienia'} ? 'active'"
+                   title="Powiadomienia" aria-label="Powiadomienia">
+                    <i class="bi bi-bell m-0"></i>
+                    <span th:if="${nieprzeczytanePowiadomienia != null and nieprzeczytanePowiadomienia > 0}"
+                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-warning text-dark"
+                          th:text="${nieprzeczytanePowiadomienia}">1</span>
+                </a>
                 <!-- e-mail zalogowanego; na średnim ekranie chowamy go, żeby menu się mieściło -->
                 <span sec:authorize="isAuthenticated()" class="menu-konto d-inline-flex d-md-none d-lg-inline-flex">
                     <i class="bi bi-person-circle"></i><span sec:authentication="name">e-mail</span>

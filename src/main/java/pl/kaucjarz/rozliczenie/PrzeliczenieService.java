@@ -9,6 +9,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pl.kaucjarz.powiadomienie.PowiadomienieService;
 import pl.kaucjarz.zlecenie.StatusZlecenia;
 import pl.kaucjarz.zlecenie.Worek;
 import pl.kaucjarz.zlecenie.WorekRepository;
@@ -27,15 +28,20 @@ public class PrzeliczenieService {
     private final CennikRepository cenniki;
     private final RozliczenieRepository rozliczenia;
     private final OperacjaSaldaRepository operacje;
+    private final PowiadomienieService powiadomienia;
+    private final Kwoty kwoty;
     private final Clock clock;
 
     public PrzeliczenieService(WorekRepository worki, ZlecenieRepository zlecenia, CennikRepository cenniki,
-                               RozliczenieRepository rozliczenia, OperacjaSaldaRepository operacje, Clock clock) {
+                               RozliczenieRepository rozliczenia, OperacjaSaldaRepository operacje,
+                               PowiadomienieService powiadomienia, Kwoty kwoty, Clock clock) {
         this.worki = worki;
         this.zlecenia = zlecenia;
         this.cenniki = cenniki;
         this.rozliczenia = rozliczenia;
         this.operacje = operacje;
+        this.powiadomienia = powiadomienia;
+        this.kwoty = kwoty;
         this.clock = clock;
     }
 
@@ -97,6 +103,9 @@ public class PrzeliczenieService {
         Rozliczenie r = rozliczenia.save(new Rozliczenie(z, wynik, odrzuconePerPowod(lista), cennik, teraz));
         operacje.save(new OperacjaSalda(z.getKlient(), OperacjaSalda.Typ.WPLYW_Z_ROZLICZENIA,
                 wynik.nettoGroszy(), z, teraz));
+        powiadomienia.wyslij(z.getKlient().getEmail(),
+                "Zlecenie " + z.getNumer() + " zostało rozliczone! Wpływ na saldo: " + kwoty.zl(wynik.nettoGroszy()) + ".",
+                "/klient/historia");
         return r;
     }
 

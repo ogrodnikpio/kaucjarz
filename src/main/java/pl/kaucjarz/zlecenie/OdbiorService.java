@@ -11,17 +11,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 
+import pl.kaucjarz.powiadomienie.PowiadomienieService;
+
 /** Potwierdzenie odbioru i nieudany odbiór (US-KUR-02). */
 @Service
 public class OdbiorService {
 
     private final ZlecenieRepository zlecenia;
     private final WorekRepository worki;
+    private final PowiadomienieService powiadomienia;
     private final Clock clock;
 
-    public OdbiorService(ZlecenieRepository zlecenia, WorekRepository worki, Clock clock) {
+    public OdbiorService(ZlecenieRepository zlecenia, WorekRepository worki,
+                         PowiadomienieService powiadomienia, Clock clock) {
         this.zlecenia = zlecenia;
         this.worki = worki;
+        this.powiadomienia = powiadomienia;
         this.clock = clock;
     }
 
@@ -86,6 +91,9 @@ public class OdbiorService {
         });
         z.potwierdzOdbior(n, f.getNotatka() == null || f.getNotatka().isEmpty() ? null : f.getNotatka(),
                 f.getCel(), Instant.now(clock));   // US-KUR-04 KA1: cel hub albo punkt zwrotu
+        powiadomienia.wyslij(z.getKlient().getEmail(),
+                "Kurier odebrał worki ze zlecenia " + z.getNumer() + " (odebrane: " + n + ").",
+                "/klient/zlecenia/" + z.getId());
         return true;
     }
 
@@ -97,5 +105,11 @@ public class OdbiorService {
             throw new IllegalArgumentException("Wybierz powód z listy");
         }
         z.oznaczNieodebrane(powod.getEtykieta(), Instant.now(clock));
+        powiadomienia.wyslij(z.getKlient().getEmail(),
+                "Nie udało się odebrać zlecenia " + z.getNumer() + " (" + powod.getEtykieta() + ").",
+                "/klient/zlecenia/" + z.getId());
+        powiadomienia.wyslijDoAdminow(
+                "Kurier nie odebrał zlecenia " + z.getNumer() + " (" + powod.getEtykieta() + ") — wymaga nowego terminu.",
+                "/admin/zlecenia");
     }
 }

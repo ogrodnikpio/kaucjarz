@@ -93,10 +93,12 @@
                           class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-warning text-dark"
                           th:text="${nieprzeczytanePowiadomienia}">1</span>
                 </a>
-                <!-- e-mail zalogowanego; na średnim ekranie chowamy go, żeby menu się mieściło -->
-                <span sec:authorize="isAuthenticated()" class="menu-konto d-inline-flex d-md-none d-lg-inline-flex">
+                <!-- kliknięcie e-maila otwiera ekran „Mój profil” (/profil) -->
+                <a sec:authorize="isAuthenticated()" th:href="@{/profil}"
+                   class="menu-konto text-decoration-none d-inline-flex d-md-none d-lg-inline-flex"
+                   title="Mój profil">
                     <i class="bi bi-person-circle"></i><span sec:authentication="name">e-mail</span>
-                </span>
+                </a>
                 <!-- Wylogowanie musi być POST-em (ochrona CSRF); th:action dodaje token sam -->
                 <form sec:authorize="isAuthenticated()" th:action="@{/wyloguj}" method="post" class="m-0">
                     <button type="submit" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i>Wyloguj</button>

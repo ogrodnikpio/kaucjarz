@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- US-B2C-01: formularz „Załóż konto” (KA1, KA2, KA3) -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Załóż konto')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 480px">
+    <h1 class="h3 mb-3">Załóż konto</h1>
+
+    <!--
+      th:object="${formularz}" łączy formularz z klasą FormularzRejestracji.
+      th:field="*{email}" ustawia name, id i wpisaną wcześniej wartość.
+      th:errorclass dodaje klasę is-invalid (czerwona ramka), gdy pole ma błąd.
+      novalidate wyłącza walidację przeglądarki, żeby komunikaty były zawsze z serwera.
+    -->
+    <form th:action="@{/rejestracja}" th:object="${formularz}" method="post" novalidate
+          class="card card-body shadow-sm">
+
+        <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="email">
+            <div class="invalid-feedback" th:errors="*{email}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="haslo" class="form-label">Hasło <span class="text-muted small">(min. 8 znaków)</span></label>
+            <!-- Hasła nie wpisujemy z powrotem do pola po błędzie: th:field zostawia je puste dla type=password -->
+            <input type="password" th:field="*{haslo}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="new-password">
+            <div class="invalid-feedback" th:errors="*{haslo}">błąd</div>
+            <div class="text-danger small" th:if="${#fields.hasErrors('hasloMiesciSieWBcrypt')}"
+                 th:errors="*{hasloMiesciSieWBcrypt}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="imie" class="form-label">Imię</label>
+            <input type="text" th:field="*{imie}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="given-name">
+            <div class="invalid-feedback" th:errors="*{imie}">błąd</div>
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" th:field="*{zgodaPolityka}" class="form-check-input"
+                   th:errorclass="is-invalid">
+            <label class="form-check-label" th:for="${#ids.prev('zgodaPolityka')}">
+                Akceptuję <a th:href="@{/polityka-prywatnosci}" target="_blank">politykę prywatności</a>
+                <span class="text-danger">*</span>
+            </label>
+            <div class="invalid-feedback" th:errors="*{zgodaPolityka}">błąd</div>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">Załóż konto</button>
+    </form>
+
+    <p class="mt-3 text-center">Masz już konto? <a th:href="@{/logowanie}">Zaloguj się</a></p>
+</main>
+</body>
+</html>

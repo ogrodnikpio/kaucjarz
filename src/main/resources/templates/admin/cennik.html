@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  US-ADM-03: cennik. Zapis tworzy nową wersję (KA1); stare rozliczenia się nie zmieniają (KA2).
+  KA6: ostrzeżenie, gdy stała opłata > 0,50 zł (kaucja najtańszego opakowania).
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Cennik')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 600px">
+    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <h1 class="h3 mt-2">Cennik</h1>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <div class="card card-body shadow-sm mb-3">
+        <p class="mb-1">Obowiązuje: <strong th:text="${cennik.model.etykieta}">Stała opłata za sztukę</strong>,
+            <strong th:text="${@kwoty.stawka(cennik.model, cennik.stawka)}">0,10 zł/szt.</strong></p>
+        <p class="small text-muted mb-0">Kaucje (0,50 / 0,50 / 1,00 zł) wynikają z przepisów i nie są częścią cennika.</p>
+        <!-- KA6 -->
+        <div th:if="${ostrzezenie}" class="alert alert-warning mt-2 mb-0">
+            Uwaga: stała opłata jest wyższa niż kaucja za butelkę PET lub puszkę (0,50 zł).
+            Klient mógłby dostać 0 zł za takie opakowania. System nie dopuści ujemnej kwoty netto (prowizja jest obcinana do kaucji).
+        </div>
+    </div>
+
+    <form th:action="@{/admin/cennik}" method="post" class="card card-body shadow-sm">
+        <h2 class="h5">Zmień cennik</h2>
+        <div th:each="m : ${modele}" class="form-check">
+            <input class="form-check-input" type="radio" name="model" th:id="${m}" th:value="${m}"
+                   th:checked="${m == wybranyModel}">
+            <label class="form-check-label" th:for="${m}" th:text="${m.etykieta}">model</label>
+        </div>
+        <label for="wartosc" class="form-label mt-2">Stawka: kwota w zł (np. 0,10) albo procent 0–100 (np. 15)</label>
+        <input type="text" id="wartosc" name="wartosc" th:value="${wartosc}" class="form-control" style="max-width: 10rem">
+        <button type="submit" class="btn btn-success mt-3">Zapisz nową stawkę</button>
+        <p class="small text-muted mt-2 mb-0">Nowa stawka dotyczy rozliczeń zatwierdzanych od teraz. Już rozliczone zlecenia zachowują swoją stawkę.</p>
+    </form>
+</main>
+</body>
+</html>

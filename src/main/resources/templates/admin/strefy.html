@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  US-ADM-03: strefy. Dodawanie (KA3), wyłączanie i włączanie (KA4),
+  błąd, gdy kod jest już w innej aktywnej strefie (KA5).
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Strefy')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 760px">
+    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <h1 class="h3 mt-2">Strefy obsługi</h1>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <div class="list-group shadow-sm mb-4">
+        <div th:each="s : ${strefy}" class="list-group-item d-flex justify-content-between align-items-start gap-2">
+            <div>
+                <strong th:text="${s.nazwa}">Wrzeszcz</strong>
+                <span th:if="${s.aktywna}" class="badge text-bg-success">aktywna</span>
+                <span th:unless="${s.aktywna}" class="badge text-bg-secondary">wyłączona</span>
+                <!-- #strings.listJoin skleja listę kodów w jeden tekst -->
+                <div class="small text-muted" th:text="${#strings.listJoin(s.kodyPosortowane, ', ')}">80-233, 80-234</div>
+            </div>
+            <form th:if="${s.aktywna}" th:action="@{/admin/strefy/{id}/wylacz(id=${s.id})}" method="post">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Wyłącz</button>
+            </form>
+            <form th:unless="${s.aktywna}" th:action="@{/admin/strefy/{id}/wlacz(id=${s.id})}" method="post">
+                <button type="submit" class="btn btn-outline-success btn-sm">Włącz</button>
+            </form>
+        </div>
+        <div th:if="${#lists.isEmpty(strefy)}" class="list-group-item text-muted">Brak stref.</div>
+    </div>
+
+    <form th:action="@{/admin/strefy}" method="post" class="card card-body shadow-sm">
+        <h2 class="h5">Dodaj strefę</h2>
+        <label for="nazwa" class="form-label">Nazwa (np. dzielnica)</label>
+        <input type="text" id="nazwa" name="nazwa" th:value="${nazwa}" class="form-control" maxlength="80">
+        <label for="kody" class="form-label mt-2">Kody pocztowe w formacie NN-NNN, oddzielone przecinkiem lub spacją</label>
+        <textarea id="kody" name="kody" rows="2" class="form-control" th:text="${kody}" placeholder="80-001, 80-002"></textarea>
+        <button type="submit" class="btn btn-success mt-3">Dodaj strefę</button>
+    </form>
+</main>
+</body>
+</html>

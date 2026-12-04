@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!--
+  Szczegóły zlecenia.
+  US-B2C-04 KA2: oś statusów z datami (lista "os" przygotowana w kontrolerze).
+  US-B2C-04 KA5: powód nieodebrania.
+  US-B2C-08: przycisk „Anuluj zlecenie” i okienko potwierdzenia (modal Bootstrapa).
+  US-B2C-04 KA3: kody odebranych worków. KA4: przeliczenie i kwoty po rozliczeniu.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Zlecenie')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 720px" th:object="${zlecenie}">
+    <a th:href="@{/klient/zlecenia}" class="small">&larr; Moje zlecenia</a>
+    <div class="d-flex justify-content-between align-items-center my-2">
+        <h1 class="h3 m-0" th:text="*{numer}">ZL-000001</h1>
+        <span th:replace="~{fragmenty/uklad :: status(${zlecenie.status})}"></span>
+    </div>
+
+    <!-- komunikaty po anulowaniu (przekazane przez przekierowanie, tzw. flash) -->
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">Anulowano</div>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">Błąd</div>
+
+    <div th:if="${anulowano}" class="alert alert-secondary">
+        Zlecenie anulowane <span th:text="${#temporals.format(anulowano, 'd MMMM yyyy, HH:mm')}">3 grudnia 2026, 18:00</span>.
+    </div>
+    <!-- US-B2C-04 KA5 -->
+    <div th:if="*{status.name() == 'NIEODEBRANE'}" class="alert alert-warning">
+        Kurier nie odebrał worków. Powód: <strong th:text="*{powodNieodebrania}">brak klienta</strong>.
+        Wyznaczymy nowy termin.
+    </div>
+
+    <!-- Oś statusów: zielone kropki = kroki osiągnięte, pogrubiony = aktualny -->
+    <ol class="list-group mb-3">
+        <li th:each="k : ${os}" class="list-group-item d-flex justify-content-between align-items-center"
+            th:classappend="${k.aktualny} ? 'fw-bold'">
+            <span>
+                <span th:text="${k.osiagniety} ? '●' : '○'"
+                      th:classappend="${k.osiagniety} ? 'text-success' : 'text-muted'">●</span>
+                <span th:text="${k.status.etykieta}"
+                      th:classappend="${!k.osiagniety} ? 'text-muted'">Zamówione</span>
+            </span>
+            <span class="small text-muted" th:if="${k.kiedy}"
+                  th:text="${#temporals.format(k.kiedy, 'd MMM, HH:mm')}">3 gru, 18:00</span>
+        </li>
+    </ol>
+
+    <dl class="row bg-white border rounded p-3 mx-0">
+        <dt class="col-5">Dzień odbioru</dt>
+        <dd class="col-7" th:text="${#temporals.format(zlecenie.dataOdbioru, 'EEEE, d MMMM yyyy')}">piątek, 4 grudnia 2026</dd>
+        <dt class="col-5">Godziny</dt>
+        <dd class="col-7" th:text="*{okno.etykieta}">8:00–10:00</dd>
+        <dt class="col-5">Adres</dt>
+        <dd class="col-7"><span th:text="*{ulica}">Grunwaldzka 10/4</span>,
+            <span th:text="*{kodPocztowy}">80-233</span> <span th:text="*{miasto}">Gdańsk</span></dd>
+        <dt class="col-5" th:if="*{uwagiDlaKuriera}">Uwagi</dt>
+        <dd class="col-7" th:if="*{uwagiDlaKuriera}" th:text="*{uwagiDlaKuriera}">3 piętro</dd>
+        <dt class="col-5">Worki</dt>
+        <dd class="col-7" th:text="*{liczbaWorkow}">2</dd>
+        <dt class="col-5" th:if="*{szacowanaLiczbaOpakowan}">Szacunek</dt>
+        <dd class="col-7" th:if="*{szacowanaLiczbaOpakowan}"><span th:text="*{szacowanaLiczbaOpakowan}">120</span> szt.</dd>
+    </dl>
+
+    <!-- US-B2C-04 KA3: kody wszystkich worków (nadane przy zamówieniu, Z-6) i stan każdego -->
+    <div th:if="${!#lists.isEmpty(worki)}" class="bg-white border rounded p-3 mb-3">
+        <h2 class="h6">Kody worków</h2>
+        <p th:if="*{status.name() == 'ZAMOWIONE' or status.name() == 'PRZYPISANE'}" class="small mb-2">
+            Wypisz markerem każdy kod na osobnym worku (albo na kartce przyklejonej taśmą). Worka bez kodu kurier nie zabierze.
+        </p>
+        <ul class="list-unstyled mb-0">
+            <li th:each="w : ${worki}" class="d-flex justify-content-between border-bottom py-1">
+                <code class="fs-5" th:text="${w.kod}">KW-000123</code>
+                <span class="small text-muted" th:text="${w.stan}">czeka na odbiór</span>
+            </li>
+        </ul>
+        <p th:if="*{notatkaKuriera}" class="small text-muted mb-0 mt-1">
+            Notatka kuriera: <span th:text="*{notatkaKuriera}">klient wydał 2 zamiast 3</span>
+        </p>
+    </div>
+
+    <!-- US-B2C-04 KA4: rozliczenie (tylko po zatwierdzeniu w hubie) -->
+    <div th:if="${rozliczenie}" class="bg-white border rounded p-3 mb-3" th:with="r=${rozliczenie}">
+        <h2 class="h6">Rozliczenie</h2>
+        <table class="table table-sm mb-2">
+            <tr th:each="e : ${r.przyjete}">
+                <td th:text="${e.key.etykieta}">Butelka PET</td>
+                <td class="text-end"><span th:text="${e.value}">40</span> szt.</td>
+            </tr>
+            <tr class="text-danger" th:if="${r.odrzuconeRazem > 0}">
+                <td>Odrzucone (bez kaucji):
+                    <span th:if="${r.odrzuconeBezZnaku > 0}">bez znaku kaucji <span th:text="${r.odrzuconeBezZnaku}">1</span>;</span>
+                    <span th:if="${r.odrzuconeZgniecione > 0}">zgniecione <span th:text="${r.odrzuconeZgniecione}">1</span>;</span>
+                    <span th:if="${r.odrzuconeNieczytelnyKod > 0}">nieczytelny kod <span th:text="${r.odrzuconeNieczytelnyKod}">1</span>;</span>
+                </td>
+                <td class="text-end"><span th:text="${r.odrzuconeRazem}">2</span> szt.</td>
+            </tr>
+        </table>
+        <dl class="row mb-0">
+            <dt class="col-7">Kaucja brutto</dt><dd class="col-5 text-end" th:text="${@kwoty.zl(r.bruttoGroszy)}">35,00 zł</dd>
+            <dt class="col-7">Prowizja (<span th:text="${@kwoty.stawka(r.modelProwizji, r.stawkaProwizji)}">0,10 zł/szt.</span>)</dt>
+            <dd class="col-5 text-end" th:text="'−' + ${@kwoty.zl(r.prowizjaGroszy)}">−6,50 zł</dd>
+            <dt class="col-7">Na Twoje saldo</dt><dd class="col-5 text-end fw-bold" th:text="${@kwoty.zl(r.nettoGroszy)}">28,50 zł</dd>
+        </dl>
+    </div>
+
+    <!-- US-B2C-08. Brak bloku dla ODEBRANE i dalszych (KA4). -->
+    <div th:if="${pokazAnuluj}" class="mb-4">
+        <!-- KA1: przycisk otwiera okienko, a dopiero przycisk w okienku wysyła formularz -->
+        <button th:if="${moznaAnulowac}" type="button" class="btn btn-outline-danger"
+                data-bs-toggle="modal" data-bs-target="#oknoAnulowania">Anuluj zlecenie</button>
+        <p th:if="${moznaAnulowac}" class="small text-muted mt-1">
+            Bezpłatnie do <span th:text="${#temporals.format(terminAnulowania, 'EEEE, d MMMM, HH:mm')}">czwartek, 3 grudnia, 20:00</span>.
+        </p>
+        <!-- KA3: po terminie przycisk jest nieaktywny i mówi, do kiedy można było anulować -->
+        <button th:unless="${moznaAnulowac}" type="button" class="btn btn-outline-secondary" disabled>Anuluj zlecenie</button>
+        <p th:unless="${moznaAnulowac}" class="small text-muted mt-1">
+            Anulowanie było możliwe do <span th:text="${#temporals.format(terminAnulowania, 'EEEE, d MMMM, HH:mm')}">czwartek, 3 grudnia, 20:00</span>.
+        </p>
+    </div>
+
+    <!-- okienko istnieje na stronie tylko wtedy, gdy anulowanie jest możliwe -->
+    <div th:if="${moznaAnulowac}" class="modal fade" id="oknoAnulowania" tabindex="-1" aria-labelledby="tytulAnulowania" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="tytulAnulowania">Anulować zlecenie?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                </div>
+                <div class="modal-body">
+                    Kurier nie przyjedzie po worki ze zlecenia <strong th:text="*{numer}">ZL-000001</strong>.
+                    Anulowanie jest bezpłatne i nie da się go cofnąć.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Nie, zostaw</button>
+                    <form th:action="@{/klient/zlecenia/{id}/anuluj(id=*{id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-danger">Tak, anuluj</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

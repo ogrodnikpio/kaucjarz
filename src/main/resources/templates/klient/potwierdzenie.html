@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- US-B2C-02 KA2: potwierdzenie z numerem zlecenia, datą i oknem. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Zamówienie przyjęte')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 560px" th:object="${zlecenie}">
+    <div class="alert alert-success">
+        <h1 class="h4">Zamówienie przyjęte</h1>
+        Numer zlecenia: <strong th:text="*{numer}">ZL-000001</strong>
+    </div>
+
+    <dl class="row bg-white border rounded p-3 mx-0">
+        <dt class="col-5">Dzień</dt>
+        <dd class="col-7" th:text="${#temporals.format(zlecenie.dataOdbioru, 'EEEE, d MMMM yyyy')}">czwartek, 4 grudnia 2026</dd>
+        <dt class="col-5">Godziny</dt>
+        <dd class="col-7" th:text="*{okno.etykieta}">8:00–10:00</dd>
+        <dt class="col-5">Adres</dt>
+        <dd class="col-7"><span th:text="*{ulica}">Grunwaldzka 10/4</span>,
+            <span th:text="*{kodPocztowy}">80-233</span> <span th:text="*{miasto}">Gdańsk</span></dd>
+        <dt class="col-5">Worki</dt>
+        <dd class="col-7" th:text="*{liczbaWorkow}">2</dd>
+        <dt class="col-5">Status</dt>
+        <dd class="col-7"><span th:replace="~{fragmenty/uklad :: status(${zlecenie.status})}"></span></dd>
+    </dl>
+
+    <!-- US-B2C-02 KA2 + Z-6: kody worków nadane przez aplikację; klient wypisuje je na workach -->
+    <div class="alert alert-info">
+        <h2 class="h6">Wypisz te kody na workach</h2>
+        <p class="small mb-2">Po jednym kodzie na każdym worku, markerem albo na kartce przyklejonej taśmą.
+            Worka bez kodu kurier nie zabierze. Kody znajdziesz też w szczegółach zlecenia.</p>
+        <ul class="list-unstyled mb-0">
+            <li th:each="w : ${worki}"><code class="fs-4" th:text="${w.kod}">KW-000123</code></li>
+        </ul>
+    </div>
+
+    <p class="small text-muted">Wystaw zawiązane worki pod drzwi przed początkiem okna. Nie zgniataj opakowań.</p>
+    <a th:href="@{/klient/zlecenia/{id}(id=${zlecenie.id})}" class="btn btn-success">Szczegóły zlecenia</a>
+    <a th:href="@{/klient}" class="btn btn-link">Wróć do pulpitu</a>
+</main>
+</body>
+</html>

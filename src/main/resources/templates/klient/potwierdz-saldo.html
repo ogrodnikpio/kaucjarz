@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- US-B2C-06 KA1, KA3: krok „potwierdzam”. Dane z poprzedniego formularza idą dalej w ukrytych polach. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Potwierdź')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 560px">
+    <h1 class="h4 mb-3" th:text="${rodzaj == 'WYPLATA'} ? 'Potwierdź wypłatę' : 'Potwierdź darowiznę'">Potwierdź</h1>
+    <div class="card card-body shadow-sm mb-3">
+        <dl class="row mb-0">
+            <dt class="col-5">Kwota</dt><dd class="col-7 fw-bold" th:text="${@kwoty.zl(saldoGroszy)}">28,50 zł</dd>
+            <dt class="col-5">Odbiorca</dt><dd class="col-7" th:text="${odbiorca}">rachunek •••• 1234</dd>
+        </dl>
+        <p th:if="${rodzaj == 'WYPLATA'}" class="small text-muted mt-2 mb-0">Wersja demonstracyjna: przelew nie zostanie wykonany.</p>
+    </div>
+
+    <form th:if="${rodzaj == 'WYPLATA'}" th:action="@{/klient/saldo/wyplata/potwierdz}" method="post">
+        <input type="hidden" name="rachunek" th:value="${rachunek}">
+        <button type="submit" class="btn btn-success w-100">Tak, wypłać</button>
+    </form>
+    <form th:if="${rodzaj == 'DAROWIZNA'}" th:action="@{/klient/saldo/darowizna/potwierdz}" method="post">
+        <input type="hidden" name="fundacjaId" th:value="${fundacjaId}">
+        <button type="submit" class="btn btn-success w-100">Tak, przekaż</button>
+    </form>
+    <a th:href="@{/klient/saldo}" class="btn btn-link w-100 mt-1">Anuluj</a>
+</main>
+</body>
+</html>

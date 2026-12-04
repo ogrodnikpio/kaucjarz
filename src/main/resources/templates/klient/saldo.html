@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  US-B2C-06: co zrobić z saldem.
+  Wypłata: od 10,00 zł (KA1, KA2). Darowizna: bez minimum (KA3). Zawsze całe saldo naraz.
+  Po wysłaniu formularza pokazuje się strona „Potwierdź” (klient/potwierdz-saldo.html).
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Twoje saldo')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 560px">
+    <a th:href="@{/klient}" class="small">&larr; Pulpit</a>
+    <h1 class="h3 mt-2">Twoje saldo: <span class="text-success" th:text="${@kwoty.zl(saldoGroszy)}">28,50 zł</span></h1>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <!-- Wypłata -->
+    <form th:action="@{/klient/saldo/wyplata}" method="post" class="card card-body shadow-sm mb-3">
+        <h2 class="h5">Wypłać na konto</h2>
+        <div class="alert alert-warning py-2 small">Wersja demonstracyjna: przelew nie jest wykonywany. Nie wpisuj prawdziwego numeru.</div>
+        <label for="rachunek" class="form-label">Numer rachunku (26 cyfr)</label>
+        <input type="text" id="rachunek" name="rachunek" th:value="${rachunek}" class="form-control"
+               th:classappend="${bladRachunku} ? 'is-invalid'" inputmode="numeric"
+               placeholder="00 0000 0000 0000 0000 0000 0000" th:disabled="${!moznaWyplacic}">
+        <div class="invalid-feedback" th:text="${bladRachunku}">błąd</div>
+        <button type="submit" class="btn btn-success mt-2" th:disabled="${!moznaWyplacic}">Wypłać całe saldo</button>
+        <!-- KA2 -->
+        <p th:unless="${moznaWyplacic}" class="small text-muted mt-2 mb-0">
+            Wypłata możliwa od <span th:text="${@kwoty.zl(minimum)}">10,00 zł</span> salda.
+        </p>
+    </form>
+
+    <!-- Darowizna -->
+    <form th:action="@{/klient/saldo/darowizna}" method="post" class="card card-body shadow-sm mb-3">
+        <h2 class="h5">Przekaż fundacji</h2>
+        <div th:each="f : ${fundacje}" class="form-check">
+            <input class="form-check-input" type="radio" name="fundacjaId" th:id="${'f' + f.id}" th:value="${f.id}"
+                   th:disabled="${!moznaPrzekazac}">
+            <label class="form-check-label" th:for="${'f' + f.id}">
+                <strong th:text="${f.nazwa}">Fundacja</strong>
+                <span class="small text-muted d-block" th:text="${f.opis}">opis</span>
+            </label>
+        </div>
+        <div th:if="${bladFundacji}" class="text-danger small" th:text="${bladFundacji}">błąd</div>
+        <button type="submit" class="btn btn-outline-success mt-2" th:disabled="${!moznaPrzekazac}">Przekaż całe saldo</button>
+        <p th:unless="${moznaPrzekazac}" class="small text-muted mt-2 mb-0">Saldo jest puste.</p>
+    </form>
+</main>
+</body>
+</html>

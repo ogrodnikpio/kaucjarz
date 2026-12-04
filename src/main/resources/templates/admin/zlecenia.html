@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+  US-ADM-01: „Zlecenia do przypisania”.
+  Każde zlecenie to karta z małym formularzem: wybór kuriera (+ nowy termin dla NIEODEBRANE) i przycisk.
+  Wygląd karty jest w admin/karta-zlecenia.html, użyty w obu sekcjach (do przypisania / przypisane).
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Zlecenia do przypisania')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 900px">
+    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <h1 class="h3 mt-2">Zlecenia do przypisania</h1>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <!-- KA1: filtr po dacie (pusty = wszystkie dni) -->
+    <form th:action="@{/admin/zlecenia}" method="get" class="d-flex gap-2 align-items-end mb-3">
+        <div>
+            <label for="dzien" class="form-label small mb-0">Dzień odbioru</label>
+            <input type="date" id="dzien" name="dzien" th:value="${dzien}" class="form-control form-control-sm">
+        </div>
+        <button type="submit" class="btn btn-sm btn-outline-success">Filtruj</button>
+        <a th:if="${dzien}" th:href="@{/admin/zlecenia}" class="btn btn-sm btn-link">Wszystkie dni</a>
+    </form>
+
+    <h2 class="h5">Czekają na kuriera <span class="badge text-bg-secondary" th:text="${#lists.size(doPrzypisania)}">2</span></h2>
+    <p th:if="${#lists.isEmpty(doPrzypisania)}" class="text-muted">Brak zleceń do przypisania.</p>
+    <!-- th:block nie trafia do HTML; najpierw pętla, w środku wklejenie karty -->
+    <th:block th:each="z : ${doPrzypisania}"><div th:replace="~{admin/karta-zlecenia :: karta(${z})}"></div></th:block>
+
+    <h2 class="h5 mt-4">Przypisane <span class="badge text-bg-secondary" th:text="${#lists.size(przypisane)}">1</span></h2>
+    <p class="small text-muted">Kuriera można zmienić, dopóki worki nie zostały odebrane.</p>
+    <p th:if="${#lists.isEmpty(przypisane)}" class="text-muted">Brak przypisanych zleceń.</p>
+    <!-- th:block nie trafia do HTML; najpierw pętla, w środku wklejenie karty -->
+    <th:block th:each="z : ${przypisane}"><div th:replace="~{admin/karta-zlecenia :: karta(${z})}"></div></th:block>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  US-B2C-05 KA2: historia salda od najnowszych.
+  Wpływ z rozliczenia: data, sztuki per typ, odrzucone, brutto, prowizja (stawka z chwili rozliczenia, KA6), netto.
+  Wypłaty i darowizny (US-B2C-06) pokażą się tu jako kwoty ujemne.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Historia rozliczeń')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 720px">
+    <a th:href="@{/klient}" class="small">&larr; Pulpit</a>
+    <div class="d-flex justify-content-between align-items-end mt-2 mb-3">
+        <h1 class="h3 m-0">Historia rozliczeń</h1>
+        <div class="text-end">
+            <div class="small text-muted">Saldo</div>
+            <div class="fs-4 fw-bold text-success" th:text="${@kwoty.zl(saldoGroszy)}">28,50 zł</div>
+        </div>
+    </div>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+
+    <div th:if="${#lists.isEmpty(historia)}" class="alert alert-secondary">
+        Nie masz jeszcze rozliczeń. Pojawią się tu, gdy przeliczymy Twoje worki.
+    </div>
+
+    <div th:each="p : ${historia}" class="card mb-2 shadow-sm" th:with="o=${p.operacja}, r=${p.rozliczenie}">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between">
+                <span>
+                    <strong th:text="${o.typ.etykieta}">Rozliczenie zlecenia</strong>
+                    <a th:if="${o.zlecenie}" th:href="@{/klient/zlecenia/{id}(id=${o.zlecenie.id})}"
+                       th:text="${o.zlecenie.numer}">ZL-000001</a>
+                    <!-- US-B2C-06 KA4: odbiorca wypłaty/darowizny i status symulacji -->
+                    <span th:if="${o.odbiorca}" class="d-block small" th:text="${o.odbiorca}">rachunek •••• 1234</span>
+                    <span th:if="${o.status}" class="badge text-bg-warning" th:text="${o.status}">Zlecona (symulacja)</span>
+                </span>
+                <!-- kwota dodatnia na zielono, ujemna (wypłata) na czerwono -->
+                <strong th:text="(${o.kwotaGroszy} > 0 ? '+' : '') + ${@kwoty.zl(o.kwotaGroszy)}"
+                        th:classappend="${o.kwotaGroszy} >= 0 ? 'text-success' : 'text-danger'">+28,50 zł</strong>
+            </div>
+            <div class="small text-muted"
+                 th:text="${#temporals.format(o.kiedyLokalnie, 'd MMMM yyyy, HH:mm')}">
+                4 grudnia 2026, 10:15</div>
+
+            <!-- szczegóły rozliczenia -->
+            <div th:if="${r}" class="small mt-1">
+                <span th:each="e, it : ${r.przyjete}"><span th:text="${e.key.etykieta}">PET</span>:
+                    <span th:text="${e.value}">40</span><span th:unless="${it.last}"> · </span></span>
+                <span th:if="${r.odrzuconeRazem > 0}" class="text-danger"> · odrzucone: <span th:text="${r.odrzuconeRazem}">2</span></span>
+                <div>
+                    brutto <span th:text="${@kwoty.zl(r.bruttoGroszy)}">35,00 zł</span>
+                    − prowizja <span th:text="${@kwoty.zl(r.prowizjaGroszy)}">6,50 zł</span>
+                    (<span th:text="${@kwoty.stawka(r.modelProwizji, r.stawkaProwizji)}">0,10 zł/szt.</span>)
+                    = <strong th:text="${@kwoty.zl(r.nettoGroszy)}">28,50 zł</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  US-KUR-02: jeden kurs kuriera.
+  Formularz 1: „Potwierdź odbiór”: lista worków zlecenia z kodami nadanymi przy zamówieniu (Z-6).
+  Kurier zaznacza checkboxem worki, które zabiera, i porównuje kod na worku z kodem na liście.
+  Formularz 2: „Nie udało się odebrać”: powód z listy.
+  Kurier NIE liczy opakowań (Z-1): w formularzu nie ma pól na liczbę butelek.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Odbiór')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 560px" th:with="z=${zlecenie}">
+    <a th:href="@{/kurier}" class="small">&larr; Moje kursy</a>
+    <h1 class="h4 mt-2 mb-1">
+        <span th:text="${z.okno.etykieta}">8:00–10:00</span> ·
+        <span th:text="${z.ulica}">Grunwaldzka 10/4</span>
+    </h1>
+    <p class="text-muted small mb-2">
+        <span th:text="${z.numer}">ZL-000001</span> · klient: <span th:text="${z.klient.imie}">Anna</span> ·
+        zamówiono worków: <strong th:text="${z.liczbaWorkow}">2</strong>
+        <span th:if="${z.uwagiDlaKuriera}"><br>Uwagi: <span th:text="${z.uwagiDlaKuriera}">domofon 14</span></span>
+    </p>
+
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+    <div th:unless="${czekaNaOdbior}" class="alert alert-secondary">To zlecenie nie czeka już na odbiór.</div>
+
+    <th:block th:if="${czekaNaOdbior}">
+    <!-- ===== Formularz 1: potwierdzenie odbioru (KA1–KA4) ===== -->
+    <form th:action="@{/kurier/zlecenia/{id}/odbior(id=${z.id})}" th:object="${formularz}" method="post"
+          novalidate class="card card-body shadow-sm mb-3">
+        <h2 class="h5">Potwierdź odbiór</h2>
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2" th:errors="*{global}">błąd</div>
+
+        <p class="small mb-2">Zaznacz worki, które zabierasz. Kod na worku musi się zgadzać z kodem na liście.
+            Worka bez kodu albo spoza listy nie zabieraj.</p>
+
+        <!--
+          Jeden wiersz na worek. Ukryte pola id i kod wracają z formularzem, żeby po błędzie
+          strona pokazała tę samą listę. th:field przy checkboxie sam dodaje ukryte pole „_odebrany”.
+        -->
+        <div th:each="w, it : *{worki}" class="border rounded p-2 mb-2">
+            <input type="hidden" th:field="*{worki[__${it.index}__].id}">
+            <input type="hidden" th:field="*{worki[__${it.index}__].kod}">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" th:id="${'odb' + it.index}"
+                       th:field="*{worki[__${it.index}__].odebrany}">
+                <label class="form-check-label fs-5" th:for="${'odb' + it.index}">
+                    <code th:text="${w.kod}">KW-000123</code>
+                </label>
+            </div>
+            <input type="text" th:field="*{worki[__${it.index}__].notatka}" class="form-control form-control-sm mt-1"
+                   maxlength="200" placeholder="Notatka dla huba, np. przepełniony"
+                   th:attr="aria-label='Notatka dla huba do worka ' + ${w.kod}">
+        </div>
+
+        <div class="mb-3 mt-2">
+            <label for="notatka" class="form-label">Notatka do odbioru
+                <span class="text-muted small">(wymagana, gdy zabierasz mniej worków, niż zamówiono)</span></label>
+            <input type="text" th:field="*{notatka}" class="form-control" th:errorclass="is-invalid"
+                   maxlength="200" placeholder="np. klient wydał 2 zamiast 3">
+            <div class="invalid-feedback" th:errors="*{notatka}">błąd</div>
+        </div>
+        <p class="small text-muted">Nie licz i nie przesypuj opakowań. Liczymy je w hubie.</p>
+        <button type="submit" class="btn btn-success w-100">Potwierdź odbiór</button>
+    </form>
+
+    <!-- ===== Formularz 2: nieudany odbiór (KA5) ===== -->
+    <form th:action="@{/kurier/zlecenia/{id}/nieodebrane(id=${z.id})}" method="post" class="card card-body mb-4">
+        <h2 class="h6">Nie udało się odebrać</h2>
+        <div class="input-group">
+            <select name="powod" class="form-select" required aria-label="Powód">
+                <option value="">wybierz powód</option>
+                <option th:each="p : ${powody}" th:value="${p}" th:text="${p.etykieta}">Brak klienta</option>
+            </select>
+            <button type="submit" class="btn btn-outline-danger">Zapisz</button>
+        </div>
+    </form>
+    </th:block>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+  US-KUR-03: formularz „Zostań kurierem” (KA1, KA2). Pola jak w rejestracji klienta (rejestracja.html) plus dzielnica.
+  Po wysłaniu konto czeka na akceptację admina (Z-7), więc NIE logujemy kandydata od razu.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Zostań kurierem')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 480px">
+    <h1 class="h3 mb-1">Zostań kurierem</h1>
+    <p class="text-muted">Odbierasz zawiązane worki z kodami spod drzwi i wozisz je do huba. Niczego nie liczysz na miejscu.
+        Po wysłaniu zgłoszenia admin je sprawdzi i aktywuje Twoje konto.</p>
+
+    <!--
+      th:object="${formularz}" łączy formularz z klasą FormularzRejestracji.
+      th:field="*{email}" ustawia name, id i wpisaną wcześniej wartość.
+      th:errorclass dodaje klasę is-invalid (czerwona ramka), gdy pole ma błąd.
+      novalidate wyłącza walidację przeglądarki, żeby komunikaty były zawsze z serwera.
+    -->
+    <form th:action="@{/zostan-kurierem}" th:object="${formularz}" method="post" novalidate
+          class="card card-body shadow-sm">
+
+        <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="email">
+            <div class="invalid-feedback" th:errors="*{email}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="haslo" class="form-label">Hasło <span class="text-muted small">(min. 8 znaków)</span></label>
+            <!-- Hasła nie wpisujemy z powrotem do pola po błędzie: th:field zostawia je puste dla type=password -->
+            <input type="password" th:field="*{haslo}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="new-password">
+            <div class="invalid-feedback" th:errors="*{haslo}">błąd</div>
+            <div class="text-danger small" th:if="${#fields.hasErrors('hasloMiesciSieWBcrypt')}"
+                 th:errors="*{hasloMiesciSieWBcrypt}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="imie" class="form-label">Imię</label>
+            <input type="text" th:field="*{imie}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="given-name">
+            <div class="invalid-feedback" th:errors="*{imie}">błąd</div>
+        </div>
+
+        <!-- KA1: dzielnica z listy aktywnych stref -->
+        <div class="mb-3">
+            <label for="strefa" class="form-label">Gdzie chcesz jeździć?</label>
+            <select th:field="*{strefa}" class="form-select" th:errorclass="is-invalid">
+                <option value="">wybierz dzielnicę</option>
+                <option th:each="s : ${strefy}" th:value="${s}" th:text="${s}">Gdańsk Oliwa</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{strefa}">błąd</div>
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" th:field="*{zgodaPolityka}" class="form-check-input"
+                   th:errorclass="is-invalid">
+            <label class="form-check-label" th:for="${#ids.prev('zgodaPolityka')}">
+                Akceptuję <a th:href="@{/polityka-prywatnosci}" target="_blank">politykę prywatności</a>
+                <span class="text-danger">*</span>
+            </label>
+            <div class="invalid-feedback" th:errors="*{zgodaPolityka}">błąd</div>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">Wyślij zgłoszenie</button>
+    </form>
+
+    <p class="mt-3 text-center">Chcesz oddawać butelki, a nie je wozić? <a th:href="@{/rejestracja}">Załóż konto klienta</a></p>
+</main>
+</body>
+</html>

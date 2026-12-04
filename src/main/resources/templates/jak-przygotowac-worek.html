@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- US-B2C-07: instrukcja przygotowania worka. Treść wynika z sekcji 3 wymagań i Z-3. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Jak przygotować worek')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <h1 class="h3 mb-3">Jak przygotować worek</h1>
+    <ol class="list-group list-group-numbered mb-3">
+        <li class="list-group-item"><strong>Nie zgniataj opakowań.</strong> Zgniecionych nie da się zwrócić w systemie kaucyjnym.</li>
+        <li class="list-group-item">Znak kaucji i kod kreskowy muszą być <strong>czytelne</strong>.</li>
+        <li class="list-group-item">Przyjmujemy tylko opakowania <strong>ze znakiem kaucji</strong>:
+            <ul class="mb-0">
+                <li>butelki plastikowe do 3 l: 0,50 zł</li>
+                <li>puszki metalowe do 1 l: 0,50 zł</li>
+                <li>butelki szklane wielokrotnego użytku do 1,5 l: 1,00 zł</li>
+            </ul>
+        </li>
+        <li class="list-group-item">Opakowania <strong>bez znaku kaucji</strong> (np. z promocji sklepów) nie są przyjmowane.</li>
+        <li class="list-group-item"><strong>Opróżnij</strong> opakowania.</li>
+        <li class="list-group-item">Maksymalnie <strong>60 l</strong> na worek.</li>
+        <li class="list-group-item">Paragon <strong>nie jest potrzebny</strong>.</li>
+        <!-- US-B2C-07 KA1 (h), Z-6 -->
+        <li class="list-group-item">Na każdym worku <strong>wypisz jego kod</strong> z zamówienia (np. KW-100001).
+            Worka bez kodu kurier nie zabierze.</li>
+    </ol>
+    <div class="alert alert-warning">
+        Opakowania odrzucone przy liczeniu (bez znaku kaucji, zgniecione, z nieczytelnym kodem)
+        <strong>nie dają kaucji i nie są zwracane</strong>. Trafiają do zwykłego recyklingu.
+    </div>
+</main>
+</body>
+</html>

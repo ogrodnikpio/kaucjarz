@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--
+  Wspólne kawałki stron. Każda strona wkleja je przez th:replace, np.:
+    <head th:replace="~{fragmenty/uklad :: head('Tytuł strony')}"></head>
+  Dzięki temu Bootstrap i menu są zdefiniowane w jednym miejscu.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- Nagłówek strony: kodowanie, widok na telefonie, Bootstrap z pliku (działa bez internetu) -->
+<head th:fragment="head(tytul)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${tytul} + ' · Kaucjarz'">Kaucjarz</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <!-- JavaScript Bootstrapa: potrzebny do okienek (modal), np. potwierdzenia anulowania -->
+    <script defer th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</head>
+
+<body>
+<!-- Górne menu. sec:authorize pokazuje elementy zależnie od tego, czy ktoś jest zalogowany -->
+<nav th:fragment="menu" class="navbar navbar-dark bg-success mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">♻ Kaucjarz</a>
+        <div class="d-flex align-items-center gap-2">
+            <!--
+              US-B2C-04 KA7: „Pulpit” na każdej stronie po zalogowaniu. Adres "/" sam przekierowuje
+              do panelu według roli (klient /klient, kurier /kurier, admin /admin), więc jeden link pasuje wszystkim.
+            -->
+            <a sec:authorize="isAuthenticated()" th:href="@{/}" class="btn btn-link btn-sm text-white">Pulpit</a>
+            <!-- US-B2C-07 KA1: instrukcja dostępna z każdej strony -->
+            <a th:href="@{/jak-przygotowac-worek}" class="btn btn-link btn-sm text-white">Jak przygotować worek</a>
+            <!-- d-none d-sm-inline: e-mail chowamy na wąskim ekranie telefonu -->
+            <span sec:authorize="isAuthenticated()" class="navbar-text text-white small d-none d-sm-inline"
+                  sec:authentication="name">e-mail</span>
+            <!-- Wylogowanie musi być POST-em (ochrona CSRF); th:action dodaje token sam -->
+            <form sec:authorize="isAuthenticated()" th:action="@{/wyloguj}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-light btn-sm">Wyloguj</button>
+            </form>
+            <a sec:authorize="!isAuthenticated()" th:href="@{/logowanie}" class="btn btn-outline-light btn-sm">Zaloguj</a>
+        </div>
+    </div>
+</nav>
+
+<!--
+  Kolorowa etykieta statusu zlecenia. Użycie:
+    <span th:replace="~{fragmenty/uklad :: status(${zlecenie.status})}"></span>
+-->
+<span th:fragment="status(s)" class="badge"
+      th:classappend="${s.name() == 'ANULOWANE'} ? 'text-bg-secondary'
+                    : (${s.name() == 'NIEODEBRANE'} ? 'text-bg-warning'
+                    : (${s.name() == 'ROZLICZONE'} ? 'text-bg-success' : 'text-bg-primary'))"
+      th:text="${s.etykieta}">Zamówione</span>
+</body>
+</html>

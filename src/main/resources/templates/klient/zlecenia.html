@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- US-B2C-04 KA1: „Moje zlecenia” od najnowszych. US-B2C-08 KA5: anulowane też są na liście. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Moje zlecenia')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 720px">
+    <!-- US-B2C-04 KA7: powrót do pulpitu -->
+    <a th:href="@{/klient}" class="small">&larr; Pulpit</a>
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-2">
+        <h1 class="h3 m-0">Moje zlecenia</h1>
+        <a th:href="@{/klient/zamowienie}" class="btn btn-success btn-sm">Zamów odbiór</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(zlecenia)}" class="alert alert-secondary">
+        Nie masz jeszcze zleceń.
+    </div>
+
+    <!-- Lista zamiast tabeli: na telefonie czyta się wygodniej -->
+    <div class="list-group">
+        <a th:each="z : ${zlecenia}" th:href="@{/klient/zlecenia/{id}(id=${z.id})}"
+           class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between">
+                <strong th:text="${z.numer}">ZL-000001</strong>
+                <span th:replace="~{fragmenty/uklad :: status(${z.status})}"></span>
+            </div>
+            <div class="small text-muted">
+                <span th:text="${#temporals.format(z.dataOdbioru, 'EEEE, d MMMM')}">piątek, 4 grudnia</span>,
+                <span th:text="${z.okno.etykieta}">8:00–10:00</span> ·
+                worki: <span th:text="${z.liczbaWorkow}">2</span>
+            </div>
+        </a>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+  US-ADM-02 KA1: lista zleceń do przeliczenia z kodami odebranych worków (klik w kod = formularz worka)
+  oraz, jako dodatek, szukanie worka po kodzie wypisanym na worku [Z-6].
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Hub')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 800px">
+    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <h1 class="h3 mt-2">Hub: przeliczanie worków</h1>
+
+    <form th:action="@{/admin/hub}" method="get" class="card card-body shadow-sm mb-4">
+        <label for="kod" class="form-label fw-semibold">Szukaj po kodzie z worka</label>
+        <div class="input-group">
+            <input type="text" id="kod" name="kod" th:value="${kod}" class="form-control text-uppercase"
+                   th:classappend="${blad} ? 'is-invalid'" placeholder="KW-000123" maxlength="9" autofocus>
+            <button type="submit" class="btn btn-success">Szukaj</button>
+        </div>
+        <div th:if="${blad}" class="text-danger small mt-1" th:text="${blad}">Nie ma worka</div>
+    </form>
+
+    <h2 class="h5">Odebrane, czekają na hub <span class="badge text-bg-secondary" th:text="${#lists.size(doPrzeliczenia)}">2</span></h2>
+    <p th:if="${#lists.isEmpty(doPrzeliczenia)}" class="text-muted">Nic nie czeka na przeliczenie.</p>
+    <div class="list-group">
+        <div th:each="z : ${doPrzeliczenia}" class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>
+                    <a th:href="@{/admin/hub/zlecenia/{id}(id=${z.id})}"><strong th:text="${z.numer}">ZL-000001</strong></a>
+                    <span class="small text-muted">
+                        · odebrano worków: <span th:text="${z.liczbaOdebranychWorkow}">3</span>
+                        · <span th:text="${z.strefa.nazwa}">Gdańsk Oliwa</span>
+                    </span>
+                </span>
+                <span th:replace="~{fragmenty/uklad :: status(${z.status})}"></span>
+            </div>
+            <!-- Worki do wyboru: zielony = już przeliczony (można poprawić), szary = czeka na przeliczenie -->
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <a th:each="w : ${workiZlecen.get(z.id)}" th:href="@{/admin/hub/worki/{kod}(kod=${w.kod})}"
+                   class="btn btn-sm" th:classappend="${w.przeliczony} ? 'btn-outline-success' : 'btn-outline-secondary'">
+                    <code th:text="${w.kod}">KW-000123</code>
+                    <span th:if="${w.przeliczony}">✓</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--
+  US-ADM-02 KA1, KA2: jeden worek.
+  Góra: do kogo należy worek i co napisał kurier. Dół: formularz liczb (przyjęte per typ, odrzucone per powód).
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Worek')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <a th:href="@{/admin/hub/zlecenia/{id}(id=${zlecenie.id})}" class="small">&larr; Zlecenie <span th:text="${zlecenie.numer}">ZL-1</span></a>
+    <h1 class="h3 mt-2">Worek <code th:text="${worek.kod}">KW-000123</code></h1>
+
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <!-- KA1 -->
+    <dl class="row bg-white border rounded p-3 mx-0">
+        <dt class="col-5">Zlecenie</dt>
+        <dd class="col-7"><span th:text="${zlecenie.numer}">ZL-1</span>
+            <span th:replace="~{fragmenty/uklad :: status(${zlecenie.status})}"></span></dd>
+        <dt class="col-5">Klient</dt>
+        <dd class="col-7" th:text="${zlecenie.klient.imie}">Anna</dd>
+        <dt class="col-5">Notatka do worka</dt>
+        <dd class="col-7" th:text="${worek.notatkaDlaHuba} ?: '—'">przepełniony</dd>
+        <dt class="col-5">Notatka do odbioru</dt>
+        <dd class="col-7" th:text="${zlecenie.notatkaKuriera} ?: '—'">klient wydał 2 zamiast 3</dd>
+    </dl>
+
+    <div th:unless="${moznaPrzeliczac}" class="alert alert-secondary">
+        Zlecenie jest rozliczone albo jeszcze nieodebrane. Wyniku nie można zmienić.
+    </div>
+
+    <!-- KA2. Pola liczbowe; th:errorclass zaznacza na czerwono złe wartości -->
+    <form th:if="${moznaPrzeliczac}" th:action="@{/admin/hub/worki/{kod}(kod=${worek.kod})}"
+          th:object="${formularz}" method="post" novalidate class="card card-body shadow-sm mb-4">
+        <h2 class="h6 text-success">Przyjęte (ze znakiem kaucji, w dobrym stanie)</h2>
+        <div class="row g-2 mb-3">
+            <div class="col-4">
+                <label for="pet" class="form-label small">PET do 3 l (0,50 zł)</label>
+                <input type="number" min="0" th:field="*{pet}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{pet}">błąd</div>
+            </div>
+            <div class="col-4">
+                <label for="puszki" class="form-label small">Puszki do 1 l (0,50 zł)</label>
+                <input type="number" min="0" th:field="*{puszki}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{puszki}">błąd</div>
+            </div>
+            <div class="col-4">
+                <label for="szklo" class="form-label small">Szkło do 1,5 l (1,00 zł)</label>
+                <input type="number" min="0" th:field="*{szklo}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{szklo}">błąd</div>
+            </div>
+        </div>
+        <h2 class="h6 text-danger">Odrzucone (bez kaucji i bez prowizji, Z-3)</h2>
+        <div class="row g-2 mb-3">
+            <div class="col-4">
+                <label for="bezZnaku" class="form-label small">Bez znaku kaucji</label>
+                <input type="number" min="0" th:field="*{bezZnaku}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{bezZnaku}">błąd</div>
+            </div>
+            <div class="col-4">
+                <label for="zgniecione" class="form-label small">Zgniecione / uszkodzone</label>
+                <input type="number" min="0" th:field="*{zgniecione}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{zgniecione}">błąd</div>
+            </div>
+            <div class="col-4">
+                <label for="nieczytelnyKod" class="form-label small">Nieczytelny kod</label>
+                <input type="number" min="0" th:field="*{nieczytelnyKod}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{nieczytelnyKod}">błąd</div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success w-100"
+                th:text="${worek.przeliczony} ? 'Popraw wynik worka' : 'Zapisz wynik worka'">Zapisz wynik worka</button>
+    </form>
+</main>
+</body>
+</html>

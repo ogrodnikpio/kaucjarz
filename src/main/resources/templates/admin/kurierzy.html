@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- US-KUR-03 KA4, KA5: zgłoszenia kurierów do akceptacji i lista aktywnych kurierów. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Kurierzy')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 760px">
+    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <h1 class="h3 mt-2">Kurierzy</h1>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <h2 class="h5">Zgłoszenia do akceptacji <span class="badge text-bg-warning" th:text="${#lists.size(zgloszenia)}">1</span></h2>
+    <p th:if="${#lists.isEmpty(zgloszenia)}" class="text-muted">Brak nowych zgłoszeń.</p>
+    <div class="list-group shadow-sm mb-4">
+        <div th:each="k : ${zgloszenia}" class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <strong th:text="${k.imie}">Jan</strong> · <span th:text="${k.email}">jan@example.com</span>
+                <div class="small text-muted">
+                    chce jeździć: <span th:text="${k.strefaKuriera}">Gdańsk Oliwa</span> ·
+                    zgłoszenie z <span th:text="${#temporals.format(k.utworzonoLokalnie, 'd MMMM yyyy, HH:mm')}">3 grudnia 2026</span>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <form th:action="@{/admin/kurierzy/{id}/akceptuj(id=${k.id})}" method="post">
+                    <button type="submit" class="btn btn-success btn-sm">Akceptuj</button>
+                </form>
+                <form th:action="@{/admin/kurierzy/{id}/odrzuc(id=${k.id})}" method="post">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Odrzuć</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5">Aktywni kurierzy</h2>
+    <ul class="list-group shadow-sm">
+        <li th:each="k : ${aktywni}" class="list-group-item">
+            <strong th:text="${k.imie}">Marek</strong> · <span th:text="${k.email}">kurier@kaucjarz.demo</span>
+            <span th:if="${k.strefaKuriera}" class="small text-muted">· <span th:text="${k.strefaKuriera}">Oliwa</span></span>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

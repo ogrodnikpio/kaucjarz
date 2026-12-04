@@ -1,0 +1,69 @@
+package pl.kaucjarz.web;
+
+import java.security.Principal;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import pl.kaucjarz.konto.KontoRepository;
+import pl.kaucjarz.konto.StatusKonta;
+import pl.kaucjarz.konto.Rola;
+import pl.kaucjarz.rozliczenie.SaldoService;
+import pl.kaucjarz.zlecenie.KursyKurieraService;
+
+/**
+ * Strony startowe trzech paneli (US-B2C-01 KA1, KA5).
+ * Panel kuriera to od razu lista „Moje kursy” na dziś (US-KUR-01).
+ */
+@Controller
+public class PanelController {
+
+    private final KontoRepository konta;
+    private final KursyKurieraService kursy;
+    private final SaldoService saldo;
+
+    public PanelController(KontoRepository konta, KursyKurieraService kursy, SaldoService saldo) {
+        this.konta = konta;
+        this.kursy = kursy;
+        this.saldo = saldo;
+    }
+
+    /** Pulpit klienta z saldem (US-B2C-05 KA1). */
+    @GetMapping("/klient")
+    public String pulpitKlienta(Principal principal, Model model) {
+        dodajImie(principal, model);
+        model.addAttribute("saldoGroszy", saldo.saldoGroszy(principal.getName()));
+        return "klient/pulpit";
+    }
+
+    /** Historia rozliczeń i operacji na saldzie (US-B2C-05 KA2, KA6). */
+    @GetMapping("/klient/historia")
+    public String historia(Principal principal, Model model) {
+        model.addAttribute("saldoGroszy", saldo.saldoGroszy(principal.getName()));
+        model.addAttribute("historia", saldo.historia(principal.getName()));
+        return "klient/historia";
+    }
+
+    @GetMapping("/kurier")
+    public String panelKuriera(Principal principal, Model model) {
+        dodajImie(principal, model);
+        model.addAttribute("dzis", kursy.dzis());
+        model.addAttribute("kursy", kursy.kursyNaDzis(principal.getName()));
+        return "kurier/panel";
+    }
+
+    @GetMapping("/admin")
+    public String panelAdmina(Principal principal, Model model) {
+        dodajImie(principal, model);
+        // US-KUR-03 KA4: licznik zgłoszeń kurierów przy przycisku „Kurierzy”
+        model.addAttribute("zgloszeniaKurierow",
+                konta.findByRolaAndStatusOrderByUtworzonoAt(Rola.KURIER, StatusKonta.OCZEKUJE).size());
+        return "admin/panel";
+    }
+
+    private void dodajImie(Principal principal, Model model) {
+        konta.findByEmail(principal.getName())
+                .ifPresent(k -> model.addAttribute("imie", k.getImie()));
+    }
+}

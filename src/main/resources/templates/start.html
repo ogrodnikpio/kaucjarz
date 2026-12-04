@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<!--
+  Strona startowa dla gościa (US-B2C-09). Zalogowany tu nie trafia: StartController przekierowuje do panelu.
+  Sekcje od góry: nagłówek z hasłem, sprawdzeniem strefy i dwoma przyciskami (KA1),
+  „Jak to działa” (KA2), „Ile dostaniesz” z aktualnym cennikiem (KA3), „Dla kogo” z sekcją dla kurierów (KA4), stopka.
+  Wszystko z Bootstrapa w pliku i jednego małego CSS (static/css/start.css), więc działa bez internetu (KA5).
+  Sprawdzanie strefy (US-B2C-03): formularz wysyła GET /?kod=80-233, kontroler ustawia "wynik": OK, POZA albo FORMAT.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Odbiór butelek spod drzwi')}"></head>
+<body>
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<!-- ===== 1. Nagłówek (KA1) ===== -->
+<header class="hero">
+    <!-- dodatkowy styl tylko dla tej strony (wspólny nagłówek head przyjmuje sam tytuł, więc link jest tutaj) -->
+    <link rel="stylesheet" th:href="@{/css/start.css}">
+    <div class="container sekcja">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="hero-badge mb-3">♻ System kaucyjny · Gdańsk</span>
+                <h1 class="display-5 fw-bold mt-3">Butelki i puszki odbierzemy spod Twoich drzwi</h1>
+                <p class="lead my-3">Zamów kuriera, wystaw worki, a kaucja trafi na Twoje konto.
+                    Bez noszenia toreb do sklepu i bez kolejek do butelkomatu.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/rejestracja}" class="btn btn-light btn-lg fw-semibold text-success">Załóż konto</a>
+                    <a th:href="@{/zostan-kurierem}" class="btn btn-outline-light btn-lg">Zostań kurierem</a>
+                </div>
+                <p class="small mt-3 mb-0">Masz już konto? <a th:href="@{/logowanie}" class="link-light">Zaloguj się</a></p>
+            </div>
+
+            <!-- Sprawdzenie strefy (US-B2C-03), id="strefa" pozwala wrócić do tego miejsca po wysłaniu -->
+            <div class="col-lg-5" id="strefa">
+                <div class="card shadow border-0 text-body">
+                    <div class="card-body p-4">
+                        <form th:action="@{/}" method="get" novalidate>
+                            <label for="kod" class="form-label fw-semibold">Sprawdź, czy działamy pod Twoim adresem</label>
+                            <div class="input-group">
+                                <input type="text" id="kod" name="kod" th:value="${kod}" placeholder="np. 80-233"
+                                       class="form-control form-control-lg" th:classappend="${wynik == 'FORMAT'} ? 'is-invalid'"
+                                       inputmode="numeric" maxlength="6">
+                                <button type="submit" class="btn btn-success">Sprawdź</button>
+                            </div>
+                            <!-- US-B2C-03 KA3 -->
+                            <div th:if="${wynik == 'FORMAT'}" class="text-danger small mt-1">
+                                Wpisz kod pocztowy w formacie NN-NNN, np. 80-233.
+                            </div>
+                        </form>
+
+                        <!-- US-B2C-03 KA1 -->
+                        <div th:if="${wynik == 'OK'}" class="alert alert-success mt-3 mb-0">
+                            <strong>Obsługujemy Twój adres</strong> (<span th:text="${strefa}">Gdańsk Wrzeszcz</span>).
+                            <div class="mt-2">
+                                <!-- niezalogowany zostanie poproszony o logowanie, a potem wróci do formularza -->
+                                <a th:href="@{/klient/zamowienie(kod=${kod})}" class="btn btn-success btn-sm">Zamów odbiór</a>
+                                <a th:href="@{/rejestracja}" class="btn btn-link btn-sm">Nie masz konta? Załóż je</a>
+                            </div>
+                        </div>
+
+                        <!-- US-B2C-03 KA2 i KA4 (strefa wyłączona wygląda tak samo jak brak strefy) -->
+                        <div th:if="${wynik == 'POZA'}" class="alert alert-warning mt-3 mb-0">
+                            <strong>Jeszcze tu nie działamy.</strong>
+                            <div th:if="${!#lists.isEmpty(obslugiwane)}" class="mt-1">
+                                Obsługujemy:
+                                <ul class="mb-0">
+                                    <li th:each="nazwa : ${obslugiwane}" th:text="${nazwa}">Gdańsk Oliwa</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <p th:unless="${wynik}" class="small text-muted mt-3 mb-0">
+                            Działamy w dzielnicach:
+                            <span th:text="${#strings.listJoin(dzielnice, ', ')}">Gdańsk Oliwa, Gdańsk Wrzeszcz</span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ===== 2. Jak to działa (KA2) ===== -->
+<section class="sekcja bg-white">
+    <div class="container">
+        <h2 class="h1 fw-bold text-center mb-5">Jak to działa</h2>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <span class="krok-numer mb-3">1</span>
+                <h3 class="h5">Zamów odbiór</h3>
+                <p class="text-muted">Wybierz dzień (od jutra do 7 dni naprzód), dwugodzinne okno i liczbę worków.
+                    Jeździmy 7 dni w tygodniu.</p>
+            </div>
+            <div class="col-md-4">
+                <span class="krok-numer mb-3">2</span>
+                <h3 class="h5">Wypisz kody i wystaw worki</h3>
+                <p class="text-muted">Każdy worek dostaje kod, np. KW-100001. Napisz go markerem na worku
+                    i wystaw zawiązane worki pod drzwi.</p>
+            </div>
+            <div class="col-md-4">
+                <span class="krok-numer mb-3">3</span>
+                <h3 class="h5">Odbierz kaucję</h3>
+                <p class="text-muted">Opakowania liczymy w hubie, a kwota trafia na Twoje saldo.
+                    Wypłać ją albo przekaż fundacji.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. Ile dostaniesz (KA3) ===== -->
+<section class="sekcja bg-light">
+    <div class="container">
+        <h2 class="h1 fw-bold text-center mb-2">Ile dostaniesz</h2>
+        <p class="text-center text-muted mb-5">Kaucje wynikają z przepisów. My pobieramy tylko prowizję za odbiór.</p>
+        <div class="row g-3 justify-content-center">
+            <div class="col-6 col-md-3">
+                <div class="card kafel-kaucji h-100 text-center"><div class="card-body">
+                    <div class="ikona">🧴</div>
+                    <div class="fs-3 fw-bold">0,50 zł</div>
+                    <div class="small text-muted">butelka plastikowa do 3 l</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card kafel-kaucji h-100 text-center"><div class="card-body">
+                    <div class="ikona">🥫</div>
+                    <div class="fs-3 fw-bold">0,50 zł</div>
+                    <div class="small text-muted">puszka do 1 l</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card kafel-kaucji h-100 text-center"><div class="card-body">
+                    <div class="ikona">🍾</div>
+                    <div class="fs-3 fw-bold">1,00 zł</div>
+                    <div class="small text-muted">szkło wielorazowe do 1,5 l</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card h-100 text-center border-success"><div class="card-body">
+                    <div class="ikona">🧾</div>
+                    <!-- aktualna stawka z cennika admina (US-ADM-03), np. "0,10 zł/szt." -->
+                    <div class="fs-3 fw-bold" th:text="${@kwoty.stawka(cennik.model, cennik.stawka)}">0,10 zł/szt.</div>
+                    <div class="small text-muted">nasza prowizja za odbiór</div>
+                </div></div>
+            </div>
+        </div>
+
+        <!-- Przykład liczony tym samym kalkulatorem co rozliczenie w hubie -->
+        <div class="card border-0 shadow-sm mt-4 mx-auto" style="max-width: 640px">
+            <div class="card-body text-center">
+                <strong>Przykład:</strong> worek z 40 butelkami, 20 puszkami i 5 szklanymi butelkami to
+                <span th:text="${@kwoty.zl(przyklad.bruttoGroszy)}">35,00 zł</span> kaucji.
+                Po prowizji dostajesz <strong class="text-success fs-5" th:text="${@kwoty.zl(przyklad.nettoGroszy)}">28,50 zł</strong>.
+            </div>
+        </div>
+        <p class="text-center small text-muted mt-3">
+            Nie zgniataj opakowań, kod kreskowy i znak kaucji muszą być czytelne.
+            <a th:href="@{/jak-przygotowac-worek}">Jak przygotować worek</a>
+        </p>
+    </div>
+</section>
+
+<!-- ===== 4. Dla kogo (KA1, KA4) ===== -->
+<section class="sekcja bg-white">
+    <div class="container">
+        <h2 class="h1 fw-bold text-center mb-5">Dołącz do Kaucjarza</h2>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card karta-roli h-100 border-success">
+                    <div class="card-body p-4">
+                        <div class="ikona mb-2">🏠</div>
+                        <h3 class="h4">Oddajesz opakowania</h3>
+                        <ul class="text-muted">
+                            <li>odbiór spod drzwi w wybranym oknie 2-godzinnym</li>
+                            <li>status zlecenia i rozliczenie każdego worka w aplikacji</li>
+                            <li>kaucja na saldo: wypłata na konto albo darowizna dla fundacji</li>
+                        </ul>
+                        <a th:href="@{/rejestracja}" class="btn btn-success btn-lg w-100">Załóż konto klienta</a>
+                    </div>
+                </div>
+            </div>
+            <!-- KA4: sekcja dla kurierów, id="kurierzy" -->
+            <div class="col-md-6" id="kurierzy">
+                <div class="card karta-roli h-100">
+                    <div class="card-body p-4">
+                        <div class="ikona mb-2">🚐</div>
+                        <h3 class="h4">Chcesz jeździć jako kurier</h3>
+                        <ul class="text-muted">
+                            <li>odbierasz zawiązane worki z kodami, niczego nie liczysz na miejscu</li>
+                            <li>kursy na dziś w telefonie, ułożone według godzin</li>
+                            <li>wybierasz dzielnicę, w której chcesz jeździć</li>
+                        </ul>
+                        <a th:href="@{/zostan-kurierem}" class="btn btn-outline-success btn-lg w-100">Zostań kurierem</a>
+                        <p class="small text-muted mt-2 mb-0">Zgłoszenie sprawdza admin, potem konto staje się aktywne.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Stopka ===== -->
+<footer class="bg-dark text-white-50 py-4">
+    <div class="container d-flex flex-wrap justify-content-between gap-2 small">
+        <span>♻ Kaucjarz · projekt studencki, wersja demonstracyjna (bez prawdziwych płatności)</span>
+        <span>
+            <a th:href="@{/jak-przygotowac-worek}" class="link-light">Jak przygotować worek</a> ·
+            <a th:href="@{/polityka-prywatnosci}" class="link-light">Polityka prywatności</a>
+        </span>
+    </div>
+</footer>
+</body>
+</html>

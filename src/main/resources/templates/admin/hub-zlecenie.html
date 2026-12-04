@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+  US-ADM-02 KA3–KA5: zlecenie w hubie.
+  Tabela worków (przeliczony czy nie), podsumowanie kwot i przycisk „Zatwierdź rozliczenie”.
+  Kwoty są w groszach; ${@kwoty.zl(...)} zamienia je na tekst "28,50 zł" (klasa Kwoty).
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Rozliczenie zlecenia')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 800px" th:with="z=${zlecenie}">
+    <a th:href="@{/admin/hub}" class="small">&larr; Hub</a>
+    <div class="d-flex justify-content-between align-items-center mt-2">
+        <h1 class="h3 m-0"><span th:text="${z.numer}">ZL-1</span> · <span th:text="${z.klient.imie}">Anna</span></h1>
+        <span th:replace="~{fragmenty/uklad :: status(${z.status})}"></span>
+    </div>
+    <p th:if="${z.notatkaKuriera}" class="small text-muted">Notatka kuriera: <span th:text="${z.notatkaKuriera}">-</span></p>
+
+    <div th:if="${komunikat}" class="alert alert-success mt-2" th:text="${komunikat}">ok</div>
+    <div th:if="${blad}" class="alert alert-danger mt-2" th:text="${blad}">błąd</div>
+
+    <!-- Worki: table-responsive pozwala tabeli przewinąć się w bok tylko wewnątrz ramki na wąskim ekranie -->
+    <div class="table-responsive">
+    <table class="table table-sm bg-white border align-middle mt-2">
+        <thead><tr><th>Worek</th><th>PET</th><th>Puszki</th><th>Szkło</th><th>Odrzucone</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="w : ${worki}">
+            <td><code th:text="${w.kod}">KW-1</code>
+                <div th:if="${w.notatkaDlaHuba}" class="small text-muted" th:text="${w.notatkaDlaHuba}">notatka</div></td>
+            <th:block th:if="${w.przeliczony}">
+                <td th:text="${w.przyjetePet}">40</td>
+                <td th:text="${w.przyjetePuszki}">20</td>
+                <td th:text="${w.przyjeteSzklo}">5</td>
+                <td th:text="${w.odrzuconeBezZnaku + w.odrzuconeZgniecione + w.odrzuconeNieczytelnyKod}">2</td>
+            </th:block>
+            <td th:unless="${w.przeliczony}" colspan="4" class="text-muted">jeszcze nie przeliczony</td>
+            <td class="text-end">
+                <a th:if="${moznaPrzeliczac}" th:href="@{/admin/hub/worki/{kod}(kod=${w.kod})}"
+                   class="btn btn-sm" th:classappend="${w.przeliczony} ? 'btn-outline-secondary' : 'btn-success'"
+                   th:text="${w.przeliczony} ? 'Popraw' : 'Przelicz'">Przelicz</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    </div>
+
+    <!-- KA3/KA5: podsumowanie na bieżąco według aktualnego cennika, dopóki nie zatwierdzono -->
+    <div th:if="${z.status.name() == 'PRZELICZONE'}" class="card card-body shadow-sm">
+        <h2 class="h5">Podsumowanie</h2>
+        <dl class="row mb-2" th:with="p=${podsumowanie}">
+            <dt class="col-7">Przyjęte sztuki</dt><dd class="col-5 text-end" th:text="${p.przyjeteRazem()}">65</dd>
+            <dt class="col-7">Odrzucone sztuki</dt><dd class="col-5 text-end" th:text="${p.odrzucone()}">2</dd>
+            <dt class="col-7">Kaucja brutto</dt><dd class="col-5 text-end" th:text="${@kwoty.zl(p.bruttoGroszy())}">35,00 zł</dd>
+            <dt class="col-7">Prowizja (<span th:text="${@kwoty.stawka(cennik.model, cennik.stawka)}">0,10 zł/szt.</span>)</dt>
+            <dd class="col-5 text-end" th:text="'−' + ${@kwoty.zl(p.prowizjaGroszy())}">−6,50 zł</dd>
+            <dt class="col-7 fs-5">Netto dla klienta</dt><dd class="col-5 text-end fs-5 fw-bold" th:text="${@kwoty.zl(p.nettoGroszy())}">28,50 zł</dd>
+        </dl>
+        <!-- KA4 -->
+        <form th:action="@{/admin/hub/zlecenia/{id}/zatwierdz(id=${z.id})}" method="post">
+            <button type="submit" class="btn btn-success w-100">Zatwierdź rozliczenie</button>
+        </form>
+        <p class="small text-muted mt-2 mb-0">Po zatwierdzeniu wyników nie można już poprawiać.</p>
+    </div>
+
+    <!-- Po zatwierdzeniu: zapisane rozliczenie (stawka z chwili zatwierdzenia) -->
+    <div th:if="${rozliczenie}" class="card card-body shadow-sm" th:with="r=${rozliczenie}">
+        <h2 class="h5">Rozliczone</h2>
+        <dl class="row mb-0">
+            <dt class="col-7">Przyjęte / odrzucone</dt>
+            <dd class="col-5 text-end"><span th:text="${r.przyjeteRazem}">65</span> / <span th:text="${r.odrzuconeRazem}">2</span></dd>
+            <dt class="col-7">Brutto</dt><dd class="col-5 text-end" th:text="${@kwoty.zl(r.bruttoGroszy)}">35,00 zł</dd>
+            <dt class="col-7">Prowizja (<span th:text="${@kwoty.stawka(r.modelProwizji, r.stawkaProwizji)}">0,10 zł/szt.</span>)</dt>
+            <dd class="col-5 text-end" th:text="'−' + ${@kwoty.zl(r.prowizjaGroszy)}">−6,50 zł</dd>
+            <dt class="col-7">Netto na saldo</dt><dd class="col-5 text-end fw-bold" th:text="${@kwoty.zl(r.nettoGroszy)}">28,50 zł</dd>
+        </dl>
+    </div>
+</main>
+</body>
+</html>

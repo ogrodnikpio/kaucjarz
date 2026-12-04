@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- US-KUR-03 KA1: potwierdzenie wysłania zgłoszenia. Konto czeka na akceptację admina. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Zgłoszenie wysłane')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+<main class="container" style="max-width: 480px">
+    <div class="alert alert-success">
+        <h1 class="h4">Dziękujemy, <span th:text="${imie}">Jan</span>!</h1>
+        Zgłoszenie zostało wysłane i <strong>czeka na akceptację</strong> przez admina.
+        Gdy je zatwierdzi, zalogujesz się swoim e-mailem i hasłem i zobaczysz swoje kursy.
+    </div>
+    <a th:href="@{/}" class="btn btn-link">Wróć na stronę główną</a>
+</main>
+</body>
+</html>

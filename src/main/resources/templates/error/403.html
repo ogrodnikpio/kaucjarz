@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- US-B2C-01 KA5: Spring Boot pokazuje ten plik automatycznie przy błędzie 403 (brak uprawnień). -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Brak dostępu')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+<main class="container" style="max-width: 560px">
+    <div class="alert alert-danger">
+        <h1 class="h4">Brak dostępu</h1>
+        <p class="mb-0">Nie masz uprawnień do tej strony.</p>
+    </div>
+    <a th:href="@{/}" class="btn btn-success">Wróć do swojego panelu</a>
+</main>
+</body>
+</html>

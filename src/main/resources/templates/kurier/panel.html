@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  US-KUR-01: „Moje kursy” na dziś (tylko rola KURIER).
+  KA2: pokazujemy tylko to, czego kurier potrzebuje: okno, adres, uwagi, worki, imię klienta, status.
+  Bez salda i historii klienta (RODO). Karty zamiast tabeli: czytelne na telefonie bez przewijania w bok (KA5).
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Moje kursy')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <h1 class="h3 mb-0">Moje kursy</h1>
+    <p class="text-muted">
+        <span th:text="${#temporals.format(dzis, 'EEEE, d MMMM')}">czwartek, 3 grudnia</span> ·
+        <span th:text="${imie}">Marek</span>
+    </p>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+
+    <!-- KA4 -->
+    <div th:if="${#lists.isEmpty(kursy)}" class="alert alert-secondary">Brak kursów na dziś</div>
+
+    <!-- KA1: kolejność ustala serwer (najpierw do zrobienia według okna, na dole zakończone) -->
+    <div th:each="z : ${kursy}" class="card mb-2 shadow-sm"
+         th:classappend="${z.status.zakonczonyDlaKuriera()} ? 'opacity-50'">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="fs-5 fw-bold" th:text="${z.okno.etykieta}">8:00–10:00</span>
+                <span>
+                    <span th:if="${z.status.zakonczonyDlaKuriera()}" class="badge text-bg-dark">Zakończone</span>
+                    <!-- dla kuriera status PRZYPISANE nazywamy „Do odbioru” -->
+                    <span th:if="${z.status.name() == 'PRZYPISANE'}" class="badge text-bg-primary">Do odbioru</span>
+                    <!-- th:replace wykonuje się przed th:unless, dlatego warunek jest na osobnym th:block -->
+                    <th:block th:unless="${z.status.name() == 'PRZYPISANE'}">
+                        <span th:replace="~{fragmenty/uklad :: status(${z.status})}"></span>
+                    </th:block>
+                </span>
+            </div>
+            <div class="fw-semibold">
+                <span th:text="${z.ulica}">Grunwaldzka 10/4</span>,
+                <span th:text="${z.kodPocztowy}">80-233</span> <span th:text="${z.miasto}">Gdańsk</span>
+            </div>
+            <div th:if="${z.uwagiDlaKuriera}" class="small">
+                Uwagi: <span th:text="${z.uwagiDlaKuriera}">3 piętro, domofon 14</span>
+            </div>
+            <div class="small text-muted">
+                <span th:text="${z.numer}">ZL-000001</span> ·
+                klient: <span th:text="${z.klient.imie}">Anna</span> ·
+                worki: <strong th:text="${z.liczbaWorkow}">2</strong>
+            </div>
+            <!-- US-KUR-02: wejście w kurs, tylko dopóki czeka na odbiór -->
+            <a th:if="${z.status.name() == 'PRZYPISANE'}" th:href="@{/kurier/zlecenia/{id}(id=${z.id})}"
+               class="btn btn-success btn-sm w-100 mt-2">Odbiór</a>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

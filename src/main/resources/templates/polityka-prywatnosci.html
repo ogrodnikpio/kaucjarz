@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- Szkic polityki prywatności do prezentacji (sekcja 6: podstawowe RODO). To nie jest tekst prawny. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Polityka prywatności')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+<main class="container" style="max-width: 720px">
+    <h1 class="h3 mb-3">Polityka prywatności (wersja demonstracyjna)</h1>
+    <div class="alert alert-warning">Projekt zaliczeniowy. Nie wpisuj prawdziwych danych osobowych.</div>
+    <p>Kaucjarz przetwarza tylko dane potrzebne do realizacji odbioru opakowań:</p>
+    <ul>
+        <li>adres e-mail i imię: do logowania i kontaktu,</li>
+        <li>adres odbioru: do realizacji zlecenia,</li>
+        <li>historię zleceń i rozliczeń: do wypłaty kaucji.</li>
+    </ul>
+    <p>Hasła przechowujemy wyłącznie w postaci skrótu (hash), nigdy jawnym tekstem.</p>
+    <p>Masz prawo wglądu, poprawienia i usunięcia swoich danych.</p>
+</main>
+</body>
+</html>

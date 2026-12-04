@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!--
+  US-B2C-02: formularz „Zamów odbiór”.
+  Dni (KA3) przychodzą z kontrolera jako lista "dni", okna jako "okna".
+  Błędy walidacji pokazują się pod polami (th:errors), tak jak w rejestracji.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Zamów odbiór')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 560px">
+    <!-- US-B2C-02 KA7: powrót bez wysyłania formularza -->
+    <a th:href="@{/klient/zlecenia}" class="small">&larr; Moje zlecenia</a>
+    <h1 class="h3 mb-3 mt-2">Zamów odbiór</h1>
+
+    <form th:action="@{/klient/zamowienie}" th:object="${formularz}" method="post" novalidate
+          class="card card-body shadow-sm mb-4">
+
+        <h2 class="h6 text-muted">Adres odbioru</h2>
+        <div class="mb-3">
+            <label for="ulica" class="form-label">Ulica i numer</label>
+            <input type="text" th:field="*{ulica}" class="form-control" th:errorclass="is-invalid"
+                   placeholder="np. Grunwaldzka 10/4" autocomplete="street-address">
+            <div class="invalid-feedback" th:errors="*{ulica}">błąd</div>
+        </div>
+        <div class="row">
+            <div class="col-5 mb-3">
+                <label for="kodPocztowy" class="form-label">Kod pocztowy</label>
+                <input type="text" th:field="*{kodPocztowy}" class="form-control" th:errorclass="is-invalid"
+                       placeholder="80-233" inputmode="numeric" maxlength="6" autocomplete="postal-code">
+            </div>
+            <div class="col-7 mb-3">
+                <label for="miasto" class="form-label">Miasto</label>
+                <input type="text" th:field="*{miasto}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{miasto}">błąd</div>
+            </div>
+            <!-- błąd kodu pod oboma polami, bo komunikat „poza strefą” jest długi (KA6) -->
+            <div class="col-12 text-danger small mb-3 mt-n2" th:if="${#fields.hasErrors('kodPocztowy')}"
+                 th:errors="*{kodPocztowy}">błąd</div>
+        </div>
+        <div class="mb-3">
+            <label for="uwagiDlaKuriera" class="form-label">Uwagi dla kuriera <span class="text-muted small">(opcjonalnie)</span></label>
+            <input type="text" th:field="*{uwagiDlaKuriera}" class="form-control" th:errorclass="is-invalid"
+                   placeholder="np. 3 piętro, domofon 14">
+            <div class="invalid-feedback" th:errors="*{uwagiDlaKuriera}">błąd</div>
+        </div>
+
+        <h2 class="h6 text-muted mt-2">Termin</h2>
+        <div class="row">
+            <div class="col-sm-7 mb-3">
+                <label for="dataOdbioru" class="form-label">Dzień</label>
+                <!-- value w formacie 2026-12-04 (to idzie do serwera), tekst po polsku dla klienta -->
+                <select th:field="*{dataOdbioru}" class="form-select" th:errorclass="is-invalid">
+                    <option value="">wybierz dzień</option>
+                    <option th:each="d : ${dni}" th:value="${d}"
+                            th:text="${#temporals.format(d, 'EEEE, d MMMM')}">czwartek, 4 grudnia</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{dataOdbioru}">błąd</div>
+            </div>
+            <div class="col-sm-5 mb-3">
+                <label for="okno" class="form-label">Godziny</label>
+                <select th:field="*{okno}" class="form-select" th:errorclass="is-invalid">
+                    <option value="">wybierz okno</option>
+                    <option th:each="o : ${okna}" th:value="${o}" th:text="${o.etykieta}">8:00–10:00</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{okno}">błąd</div>
+            </div>
+        </div>
+
+        <h2 class="h6 text-muted mt-2">Worki</h2>
+        <div class="row">
+            <div class="col-6 mb-3">
+                <label for="liczbaWorkow" class="form-label">Liczba worków (1–5)</label>
+                <input type="number" th:field="*{liczbaWorkow}" class="form-control" th:errorclass="is-invalid"
+                       min="1" max="5">
+                <div class="invalid-feedback" th:errors="*{liczbaWorkow}">błąd</div>
+            </div>
+            <div class="col-6 mb-3">
+                <label for="szacowanaLiczbaOpakowan" class="form-label">Ile opakowań? <span class="text-muted small">(opcjonalnie)</span></label>
+                <input type="number" th:field="*{szacowanaLiczbaOpakowan}" class="form-control"
+                       th:errorclass="is-invalid" min="1">
+                <div class="invalid-feedback" th:errors="*{szacowanaLiczbaOpakowan}">błąd</div>
+            </div>
+        </div>
+        <p class="small text-muted">Worek do 60 l. Szacunek jest tylko orientacyjny: kaucję liczymy po przeliczeniu w naszym punkcie.</p>
+
+        <!-- KA5 -->
+        <div class="form-check mb-3">
+            <input type="checkbox" th:field="*{workiPrzygotowane}" class="form-check-input" th:errorclass="is-invalid">
+            <label class="form-check-label" th:for="${#ids.prev('workiPrzygotowane')}">
+                Przygotowałem worki zgodnie z <a th:href="@{/jak-przygotowac-worek}" target="_blank">instrukcją</a>
+                <span class="text-danger">*</span>
+            </label>
+            <div class="invalid-feedback" th:errors="*{workiPrzygotowane}">błąd</div>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">Zamów odbiór</button>
+    </form>
+</main>
+</body>
+</html>

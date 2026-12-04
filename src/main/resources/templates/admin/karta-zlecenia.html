@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- US-ADM-01: karta jednego zlecenia z formularzem przypisania. Używana w admin/zlecenia.html. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="karta(z)" class="card mb-2 shadow-sm">
+    <div class="card-body py-2">
+        <div class="d-flex justify-content-between flex-wrap gap-1">
+            <strong th:text="${z.numer}">ZL-000001</strong>
+            <span th:replace="~{fragmenty/uklad :: status(${z.status})}"></span>
+        </div>
+        <div class="small">
+            <span th:text="${#temporals.format(z.dataOdbioru, 'EEE d MMM')}">pt 4 gru</span>,
+            <span th:text="${z.okno.etykieta}">8:00–10:00</span> ·
+            <span th:text="${z.kodPocztowy}">80-233</span> <span th:text="${z.strefa.nazwa}">Gdańsk Wrzeszcz</span> ·
+            worki: <span th:text="${z.liczbaWorkow}">2</span>
+            <span th:if="${z.kurier}"> · kurier: <strong th:text="${z.kurier.imie}">Marek</strong></span>
+        </div>
+        <div th:if="${z.status.name() == 'NIEODEBRANE'}" class="small text-warning-emphasis">
+            Nieodebrane: <span th:text="${z.powodNieodebrania}">brak klienta</span>. Ustal nowy termin.
+        </div>
+
+        <form th:action="@{/admin/zlecenia/{id}/przypisz(id=${z.id})}" method="post"
+              class="row g-2 align-items-end mt-1">
+            <input type="hidden" name="dzien" th:value="${dzien}">
+            <div class="col-12 col-sm">
+                <select name="kurierId" class="form-select form-select-sm" required aria-label="Kurier">
+                    <option value="">wybierz kuriera</option>
+                    <option th:each="k : ${kurierzy}" th:value="${k.id}" th:text="${k.imie}"
+                            th:selected="${z.kurier != null and z.kurier.id == k.id}">Marek</option>
+                </select>
+            </div>
+            <!-- KA4: przy NIEODEBRANE admin wybiera nowy dzień i okno -->
+            <th:block th:if="${z.status.name() == 'NIEODEBRANE'}">
+                <div class="col-6 col-sm">
+                    <select name="nowaData" class="form-select form-select-sm" required aria-label="Nowy dzień">
+                        <option value="">nowy dzień</option>
+                        <option th:each="d : ${dni}" th:value="${d}" th:text="${#temporals.format(d, 'EEE d MMM')}">pt 4 gru</option>
+                    </select>
+                </div>
+                <div class="col-6 col-sm">
+                    <select name="noweOkno" class="form-select form-select-sm" required aria-label="Nowe okno">
+                        <option value="">nowe okno</option>
+                        <option th:each="o : ${okna}" th:value="${o}" th:text="${o.etykieta}">8:00–10:00</option>
+                    </select>
+                </div>
+            </th:block>
+            <div class="col-12 col-sm-auto">
+                <button type="submit" class="btn btn-sm btn-success w-100"
+                        th:text="${z.status.name() == 'PRZYPISANE'} ? 'Zmień kuriera' : 'Przypisz'">Przypisz</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

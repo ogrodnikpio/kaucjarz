@@ -19,6 +19,14 @@
     <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
     <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
 
+    <!-- US-KUR-05: wolne zlecenia do wzięcia -->
+    <a th:href="@{/kurier/wolne}" class="kafel mb-2">
+        <span class="kafel-ikona"><i class="bi bi-inboxes"></i></span>
+        <span><span class="kafel-tytul">Wolne zlecenia</span>
+              <span class="kafel-opis">Do wzięcia: <strong th:text="${liczbaWolnych}">5</strong></span></span>
+        <i class="bi bi-chevron-right kafel-strzalka"></i>
+    </a>
+
     <!-- US-KUR-04 KA6: ile mam oddać firmie (kaucje z paragonów minus mój udział, minus wpłaty) -->
     <a th:href="@{/kurier/rozliczenie}" class="kafel mb-3">
         <span class="kafel-ikona"><i class="bi bi-cash-coin"></i></span>

@@ -122,6 +122,7 @@ public class DaneDemo implements ApplicationRunner {
 
         dodajZleceniaDemoJesliBrak();
         dodajKursyNaDzisJesliBrak();
+        dodajWolneZleceniaJesliBrak();
         dodajRozliczenieDemoJesliBrak();
         dodajZapisanyAdresJesliBrak();
 
@@ -266,6 +267,41 @@ public class DaneDemo implements ApplicationRunner {
             kody.nadajKody(z);   // Z-6
         }
         log.info("Dane demo: utworzono {} kursy na {} dla {}", kursy.length, dzis, kurierEmail);
+    }
+
+    /**
+     * Wolne zlecenia Tomasza (US-KUR-05) w trzech strefach i różnych dniach, żeby na pokazie było co filtrować
+     * i brać. Razem z dwoma zamówieniami Anny daje to 6 wolnych zleceń. Gdy Tomasz nie ma już żadnego wolnego
+     * zlecenia (np. wszystkie wzięte na pokazie), restart dodaje nowe.
+     */
+    private void dodajWolneZleceniaJesliBrak() {
+        String email = "klient2@kaucjarz.demo";
+        LocalDate dzis = LocalDate.now(clock);
+        boolean maWolne = zlecenia.wolne(dzis, null, null, null).stream()
+                .anyMatch(z -> z.getKlient().getEmail().equals(email));
+        if (maWolne) {
+            return;
+        }
+        Konto tomasz = konta.findByEmail(email).orElseThrow();
+        Strefa wrzeszcz = strefy.znajdzAktywnaDlaKodu("80-243").orElseThrow();
+        Strefa oliwa = strefy.znajdzAktywnaDlaKodu("80-313").orElseThrow();
+        Strefa przymorze = strefy.znajdzAktywnaDlaKodu("80-356").orElseThrow();
+        Instant teraz = Instant.now(clock);
+
+        Zlecenie[] wolne = {
+            new Zlecenie(tomasz, przymorze, "Chłopska 41/7", "80-356", "Gdańsk", "domofon 7",
+                    dzis.plusDays(1), OknoOdbioru.OKNO_12_14, 3, 120, teraz.minus(Duration.ofHours(3))),
+            new Zlecenie(tomasz, oliwa, "Polanki 18", "80-313", "Gdańsk", "furtka od podwórza",
+                    dzis.plusDays(2), OknoOdbioru.OKNO_18_20, 1, 40, teraz.minus(Duration.ofHours(2))),
+            new Zlecenie(tomasz, wrzeszcz, "Jaśkowa Dolina 15/3", "80-243", "Gdańsk", null,
+                    dzis.plusDays(2), OknoOdbioru.OKNO_08_10, 2, null, teraz.minus(Duration.ofHours(1))),
+            new Zlecenie(tomasz, przymorze, "Piastowska 100/12", "80-336", "Gdańsk", "10 piętro, winda",
+                    dzis.plusDays(4), OknoOdbioru.OKNO_16_18, 5, 250, teraz.minus(Duration.ofMinutes(30))),
+        };
+        for (Zlecenie z : wolne) {
+            kody.nadajKody(zlecenia.save(z));   // Z-6
+        }
+        log.info("Dane demo: {} wolne zlecenia do wzięcia przez kurierów", wolne.length);
     }
 
     /**

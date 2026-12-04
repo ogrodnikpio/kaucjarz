@@ -23,8 +23,9 @@ Projekt zaliczeniowy: odbiór opakowań kaucyjnych spod drzwi. Wymagania: `../wy
 | US-KUR-03 | „Zostań kurierem”: zgłoszenie z dzielnicą, konto nieaktywne do akceptacji, admin → „Kurierzy” → Akceptuj/Odrzuć | zrobione, 6 testów |
 | US-KUR-04 | Drugi tryb kuriera (Z-10): przy odbiorze „Do huba” albo „Do punktu zwrotu”; w punkcie kurier wpisuje sztuki z paragonu i dodaje zdjęcie (mock), klient dostaje netto jak po hubie, kurier widzi „Moje rozliczenie z firmą” | zrobione, 8 testów |
 | US-ADM-04 | Stawka kuriera za sztukę w „Cennik” (domyślnie 0,05 zł, z prowizji firmy, ostrzeżenie gdy > prowizja), „Rozliczenia kurierów”: kto ile ma oddać, historia paragonów, „Oznacz wpłatę” (symulacja) | zrobione, 4 testy + 1 test kalkulatora |
+| US-KUR-05 | „Wolne zlecenia”: kurier widzi wszystkie wolne zlecenia (bez ulicy i klienta), filtruje po dniu, strefie i oknie, klika „Biorę”; wygrywa pierwszy (blokada wiersza); „Rezygnuję” do 20:00 dnia przed odbiorem | zrobione, 12 testów |
 
-Wszystkie historyjki MVP są zrobione. Razem 150 testów (`./mvnw test`). B2B jest poza MVP.
+Wszystkie historyjki MVP są zrobione. Razem 162 testy (`./mvnw test`). B2B jest poza MVP.
 
 ## Wymagania
 - Java 21 (sprawdź: `java -version`)
@@ -183,6 +184,15 @@ kurier zatrzymuje 55 × 0,05 = **2,75 zł** i oddaje firmie **27,25 zł**. Firmi
 7. **KA1, KA2** „Cennik” → „Stawka kuriera w punkcie zwrotu” → ustaw 0,20 → ostrzeżenie „Firma dopłaca…”.
 
 Nowe kolumny i tabele dodaje Hibernate sam (`ddl-auto=update`), więc nie trzeba usuwać `data/`. Przy każdym starcie, gdy Marek nie ma nic do rozliczenia, demo dodaje mu nowe zlecenie czekające na paragon.
+
+## Jak sprawdzić US-KUR-05 ręcznie
+1. **KA1** jako `kurier@kaucjarz.demo` → kafel „Wolne zlecenia” (albo menu) → 6 wolnych zleceń z demo, bez ulic i imion klientów.
+2. **KA2** wybierz strefę „Gdańsk Przymorze” → „Filtruj” → zostają 2 zlecenia; „Wyczyść” wraca do wszystkich.
+3. **KA3, KA6** „Biorę” przy dowolnym zleceniu → komunikat z pełnym adresem, zlecenie jest w „Moje kursy na kolejne dni”. Jako admin → „Zlecenia” → jest w „Przypisane” z Markiem.
+4. **KA4** otwórz tę samą listę w drugiej przeglądarce jako `kurier2@kaucjarz.demo` (Kasia), w pierwszej weź zlecenie, w drugiej kliknij „Biorę” przy tym samym → „Ktoś był szybszy…”.
+5. **KA7** „Rezygnuję” przy zleceniu na pojutrze lub dalej → wraca na listę wolnych. Przy zleceniu na jutro po 20:00 przycisku nie ma.
+
+Przy starcie, gdy Tomasz nie ma żadnego wolnego zlecenia, demo dodaje mu 4 nowe (Wrzeszcz, Oliwa, Przymorze, różne dni).
 
 ## Baza danych
 Plik `data/kaucjarz.mv.db` (powstaje przy pierwszym starcie). Kody worków (KW-100001, KW-100002 …) nadaje aplikacja po kolei i są unikalne w całej bazie.

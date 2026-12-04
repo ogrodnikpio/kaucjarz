@@ -1,6 +1,6 @@
 # Kaucjarz: wymagania (wersja 0.3)
 
-> Status: zakres MVP ustalony (B2C + kurier + admin). Wszystkie założenia Z-1 … Z-10 potwierdzone. Wszystkie historyjki MVP zaimplementowane (stan 2026-12-04). Zmiany w sekcji 10.
+> Status: zakres MVP ustalony (B2C + kurier + admin). Wszystkie założenia Z-1 … Z-11 potwierdzone. Wszystkie historyjki MVP zaimplementowane (stan 2026-12-04). Zmiany w sekcji 10.
 > Data: 2026-12-03
 
 ## 1. Wizja produktu
@@ -30,7 +30,7 @@
 ## 4. Role
 - **Klient B2C**: osoba prywatna zamawiająca odbiór.
 - **Klient B2B**: firma (HoReCa, biuro, organizator eventu) z cyklicznym lub jednorazowym odbiorem.
-- **Kurier**: odbiera worki, potwierdza odbiór; wiezie je do huba albo sam rozlicza w punkcie zwrotu i oddaje firmie kaucję minus swój udział (Z-10).
+- **Kurier**: sam bierze wolne zlecenia albo dostaje je od admina (Z-11), odbiera worki, potwierdza odbiór; wiezie je do huba albo sam rozlicza w punkcie zwrotu i oddaje firmie kaucję minus swój udział (Z-10).
 - **Operator / Admin**: przypisuje kursy, liczy opakowania, rozlicza salda, zarządza strefami i cennikiem.
 
 ## 5. Wymagania funkcjonalne
@@ -51,6 +51,7 @@
 | Z-8 **(decyzja)** | Kwoty przechowujemy **w groszach (liczby całkowite)**, nie w `double`. | Unika błędów zaokrągleń przy rozliczeniach. | US-B2C-05, US-ADM-02 |
 | Z-9 **(decyzja)** | Klient może anulować zlecenie bezpłatnie **do 20:00 dnia poprzedzającego odbiór**, o ile nie zostało odebrane. Później anulowanie jest zablokowane. | Lista kursów na dany dzień jest wtedy stała, a kurier nie jedzie na próżno. Bez opłat za anulowanie, bo w MVP nie ma płatności. | US-B2C-08, US-KUR-01 |
 | Z-10 **(decyzja, 2026-12-04)** | Kurier ma **drugi tryb pracy**: po odbiorze sam wybiera, czy wiezie worki **do huba** (jak dotąd, liczy operator [Z-1]), czy **do punktu zwrotu** (sklep, butelkomat, punkt przyjmujący duże ilości). W punkcie zwrotu liczy automat, a kurier wpisuje w aplikacji liczby sztuk z paragonu i dołącza zdjęcie paragonu (w MVP mock: zapisujemy tylko nazwę pliku). Klient dostaje na saldo **netto według cennika, tak samo jak po hubie**. Kurier zatrzymuje swój **udział = stawka kuriera × przyjęte sztuki** (stawkę ustawia admin, domyślnie 0,05 zł/szt.), który **pochodzi z prowizji firmy**. Resztę kaucji (brutto − udział) kurier jest winny firmie: to **saldo kuriera**, które admin zeruje, oznaczając wpłatę (mock). | Kurier nie musi jechać do huba, gdy punkt zwrotu jest po drodze; klient nie traci na tym, którędy pojedzie kurier. Paragon z automatu jest dowodem liczby sztuk. | US-KUR-02, US-KUR-04, US-ADM-02, US-ADM-03, US-ADM-04, US-B2C-04, US-B2C-05 |
+| Z-11 **(decyzja, 2026-12-04)** | Zlecenie dostaje kuriera na **dwa sposoby**: przypisuje je admin (US-ADM-01) **albo kurier sam bierze je z listy wolnych zleceń** (US-KUR-05). Kurier widzi wszystkie wolne zlecenia (ZAMÓWIONE bez kuriera) i filtruje je po dniu, strefie i oknie; przed wzięciem nie widzi ulicy ani klienta. Gdy dwie osoby biorą to samo zlecenie naraz, wygrywa pierwszy zapis. Kurier może zrezygnować do 20:00 dnia przed odbiorem (ta sama granica co Z-9). | Kurier nie czeka na admina, a admin nie musi ręcznie rozdzielać każdego odbioru; adresy klientów widzi tylko kurier, który zlecenie faktycznie wykonuje. | US-KUR-05, US-ADM-01, US-KUR-01 |
 
 **Cykl życia zlecenia (wspólny dla wszystkich historyjek):**
 `ZAMÓWIONE → PRZYPISANE → ODEBRANE → PRZELICZONE → ROZLICZONE`
@@ -255,6 +256,21 @@ oraz gałęzie:
 - **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
 - **Uwagi:** decyzje Piotra z 2026-12-04 (Z-10). Kurier wybiera tryb przy każdym kursie. Liczy automat w punkcie, nie kurier pod drzwiami [Z-1 bez zmian]. Zdjęcie paragonu to mock: zapisujemy tylko nazwę pliku, treści nie przechowujemy. Rozliczenie jest od razu ROZLICZONE, bez zatwierdzania przez admina (admin widzi paragony w US-ADM-04). Opakowania odrzucone przez automat nie są modelowane: kurier sam wiezie je do huba albo do utylizacji (**Won't** w tej iteracji); w rozliczeniu klienta liczba odrzuconych wynosi 0. Wybór konkretnego punktu zwrotu: **Won't**. Zdjęcie odrzuconych opakowań jako dowód: **Could**. Zmiana decyzji „punkt → hub” po odbiorze: **Could**.
 
+### US-KUR-05 Wolne zlecenia: kurier sam bierze zlecenie
+- **Rola:** Kurier
+- **Historyjka:** Jako kurier chcę przeglądać wolne zlecenia i sam brać te, które mi pasują, aby planować pracę bez czekania, aż admin mi coś przypisze.
+- **Kryteria akceptacji:**
+  1. **Given** jestem zalogowany jako aktywny kurier, **When** otwieram „Wolne zlecenia”, **Then** widzę wszystkie zlecenia ZAMÓWIONE bez kuriera, których okno odbioru jeszcze się nie skończyło, posortowane według dnia i okna, z licznikiem. Przy każdym widzę: dzień, okno, strefę, kod pocztowy i miasto, liczbę worków i szacowaną liczbę opakowań. Ulicy, uwag i imienia klienta **nie** widzę, dopóki nie wezmę zlecenia (minimum danych, RODO).
+  2. **Given** lista wolnych zleceń, **When** wybieram dzień, strefę lub okno i klikam „Filtruj”, **Then** widzę tylko pasujące zlecenia; pusty filtr oznacza „wszystkie”; „Wyczyść” wraca do pełnej listy. Gdy nic nie pasuje, widzę „Brak wolnych zleceń”.
+  3. **Given** wolne zlecenie, **When** klikam „Biorę”, **Then** zlecenie ma status PRZYPISANE z moim kontem jako kurierem (wpis w historii statusów, klient widzi „Przypisane do kuriera”), znika z listy wolnych, admin widzi je w sekcji „Przypisane” (US-ADM-01), a ja widzę komunikat z numerem i pełnym adresem.
+  4. **Given** dwóch kurierów bierze to samo zlecenie w tej samej chwili, **When** obaj klikają „Biorę”, **Then** wygrywa tylko pierwszy zapis; drugi widzi „Ktoś był szybszy: to zlecenie ma już kuriera” i nic się u niego nie zmienia. Admin nadal może zmienić kuriera w zleceniu wziętym przez kuriera (US-ADM-01 KA3).
+  5. **Given** moje konto kuriera czeka na akceptację albo zostało odrzucone (US-KUR-03), **When** próbuję wziąć zlecenie, **Then** system odmawia. Admin też nie może przypisać zlecenia nieaktywnemu kurierowi.
+  6. **Given** wziąłem zlecenia na kolejne dni, **When** otwieram „Wolne zlecenia”, **Then** u góry widzę sekcję „Moje kursy na kolejne dni” z dniem, oknem i pełnym adresem (dzisiejsze są w „Moje kursy”, US-KUR-01).
+  7. **Given** moje zlecenie PRZYPISANE i jest przed 20:00 dnia poprzedzającego odbiór [Z-9], **When** klikam „Rezygnuję”, **Then** zlecenie wraca do ZAMÓWIONE bez kuriera i jest znowu na liście wolnych. Po tym terminie przycisku nie ma, a próba (np. przez adres URL) jest odrzucana; zostaje „Nie udało się odebrać” (US-KUR-02) albo zmiana kuriera przez admina.
+  8. **Given** zlecenie przypisane do innego kuriera, **When** próbuję z niego zrezygnować (np. przez adres URL), **Then** dostaję odmowę dostępu.
+- **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
+- **Uwagi:** prośba Piotra z 2026-12-04: kurier widzi **wszystkie** wolne zlecenia i może je filtrować (Z-11). Przypisywanie przez admina (US-ADM-01) zostaje bez zmian. Zlecenia NIEODEBRANE nie trafiają na listę wolnych, bo wymagają nowego terminu, który ustala admin (US-ADM-01 KA4). Wyścig rozstrzyga blokada wiersza zlecenia w bazie na czas zapisu (`SELECT … FOR UPDATE`). Termin rezygnacji (KA7) to propozycja do potwierdzenia przez Piotra. Limit zleceń na kuriera, mapa i optymalizacja trasy: **Won't** w MVP.
+
 ---
 
 ## 5.4 Operator / Admin
@@ -269,7 +285,7 @@ oraz gałęzie:
   4. **Given** zlecenie NIEODEBRANE, **When** przypisuję je ponownie i ustalam nową datę i okno, **Then** status wraca do PRZYPISANE z nowym terminem, a klient widzi nowy termin w szczegółach (US-B2C-04).
   5. **Given** zlecenie ODEBRANE lub dalsze, **When** próbuję zmienić kuriera, **Then** system na to nie pozwala.
 - **Priorytet:** Must · **Status:** zrobione (2026-12-03)
-- **Uwagi:** w MVP przypisanie ręczne, bez automatycznego rozdziału ani limitów pojemności kuriera.
+- **Uwagi:** w MVP przypisanie ręczne, bez automatycznego rozdziału ani limitów pojemności kuriera. Od 2026-12-04 kurier może też sam wziąć wolne zlecenie (US-KUR-05, Z-11); oba sposoby korzystają z tej samej blokady wiersza zlecenia, więc zapisy nie nadpisują się nawzajem. Lista kurierów do wyboru i zapis przyjmują tylko aktywnych kurierów (US-KUR-03 KA5).
 
 ### US-ADM-02 Wprowadzenie wyniku przeliczenia i rozliczenie
 - **Rola:** Operator huba (rola ADMIN w MVP)
@@ -359,6 +375,10 @@ oraz gałęzie:
 | 2026-12-04 | Drugi tryb kuriera: po odbiorze kurier sam wybiera hub albo punkt zwrotu; w punkcie wpisuje sztuki z paragonu i dołącza zdjęcie (mock); zlecenie od razu ROZLICZONE (Z-10, US-KUR-04, decyzja Piotra). | Szybciej, gdy punkt jest po drodze; paragon z automatu jest dowodem liczby sztuk. | Tryb ustawiany przez admina dla strefy, zatwierdzanie każdego paragonu przez admina |
 | 2026-12-04 | Udział kuriera = stała stawka za sztukę ustawiana przez admina (domyślnie 0,05 zł), **pobierany z prowizji firmy**; klient dostaje netto jak po hubie; reszta kaucji to dług kuriera (saldo kuriera = suma operacji), zerowany wpłatą oznaczaną przez admina (mock) (US-ADM-04, wybór Piotra). | Klient nie traci na tym, którędy pojedzie kurier; jedna kwota netto łatwa do wytłumaczenia. | Udział potrącany z kwoty klienta, procent od kaucji dla kuriera, częściowe wpłaty |
 | 2026-12-04 | Odrzucone przez automat opakowania, zdjęcie odrzuconych i wybór konkretnego punktu zwrotu nie są modelowane (Won't/Could w US-KUR-04). | Kurier sam decyduje, co z nimi zrobi (hub albo utylizacja) i gdzie jedzie; to nie zmienia przepływu pieniędzy. | Rejestr punktów zwrotu, zwrot odrzuconych do huba w aplikacji |
+| 2026-12-04 | Kurier sam bierze wolne zlecenia z listy; widzi wszystkie i filtruje po dniu, strefie i oknie; admin dalej może przypisywać (Z-11, US-KUR-05, prośba Piotra). | Kurier planuje pracę sam, admin nie musi rozdzielać każdego odbioru. | Tylko przypisywanie przez admina, kurier widzi tylko zlecenia ze swojej dzielnicy |
+| 2026-12-04 | Przed wzięciem zlecenia kurier nie widzi ulicy, uwag ani imienia klienta; NIEODEBRANE nie są na liście wolnych (US-KUR-05). | Minimum danych (RODO): adres dostaje tylko wykonawca; NIEODEBRANE wymaga nowego terminu ustalanego przez admina. | Pełny adres na liście wolnych, kurier ustala nowy termin NIEODEBRANYCH |
+| 2026-12-04 | Wyścig o zlecenie rozstrzyga blokada wiersza w bazie (`SELECT … FOR UPDATE`) i sprawdzenie statusu; wygrywa pierwszy zapis, drugi dostaje komunikat (US-KUR-05 KA4). | Prosta, pewna w H2 i w innych bazach, bez zmiany schematu. | Kolumna wersji (`@Version`, wymaga migracji istniejącej bazy), brak zabezpieczenia |
+| 2026-12-04 | Rezygnacja kuriera z wziętego zlecenia do 20:00 dnia przed odbiorem; zlecenie wraca do ZAMÓWIONE bez kuriera (US-KUR-05 KA7, propozycja do potwierdzenia przez Piotra). | Ta sama granica co anulowanie przez klienta (Z-9): lista kursów dnia jest stała od wieczora dnia przed. | Brak rezygnacji (tylko admin), rezygnacja do początku okna |
 
 ## 10. Zmiany względem v0.2
 **Zmienione:**
@@ -398,6 +418,10 @@ oraz gałęzie:
 - US-KUR-04 dodane: rozliczenie worków w punkcie zwrotu (Should). US-ADM-04 dodane: stawka kuriera i rozliczenia z kurierami (Should). Dotyka US-KUR-02 (wybór celu przy odbiorze), US-ADM-02 (hub pomija zlecenia z punktu zwrotu), US-ADM-03 (ekran „Cennik”), US-B2C-04 i US-B2C-05 (dopisek o punkcie zwrotu).
 
 **Dodane ID historyjek (2026-12-04, później):** US-KUR-04 Rozliczenie worków w punkcie zwrotu (Should), US-ADM-04 Stawka kuriera i rozliczenia z kurierami (Should). **Usunięte:** brak.
+
+- Z-11 dodane (2026-12-04, Piotr): kurier sam bierze wolne zlecenia z listy z filtrami; admin dalej przypisuje. US-ADM-01: uwaga o drugim sposobie i tylko aktywnych kurierach. Sekcja 9: cztery nowe wpisy w Dzienniku decyzji.
+
+**Dodane ID historyjek (2026-12-04, wolne zlecenia):** US-KUR-05 Wolne zlecenia: kurier sam bierze zlecenie (Should). **Usunięte:** brak.
 
 ## Zmiany względem v0.1
 **Dodane:**

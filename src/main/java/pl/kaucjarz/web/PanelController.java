@@ -40,10 +40,13 @@ public class PanelController {
         this.rozliczeniaKurierow = rozliczeniaKurierow;
     }
 
-    /** Pulpit klienta z saldem (US-B2C-05 KA1). */
+    /** Pulpit klienta z saldem (US-B2C-05 KA1) i danymi firmy dla kont B2B (US-B2B-01). */
     @GetMapping("/klient")
     public String pulpitKlienta(Principal principal, Model model) {
-        dodajImie(principal, model);
+        konta.findByEmail(principal.getName()).ifPresent(k -> {
+            model.addAttribute("imie", k.getImie());
+            model.addAttribute("konto", k);
+        });
         model.addAttribute("saldoGroszy", saldo.saldoGroszy(principal.getName()));
         return "klient/pulpit";
     }

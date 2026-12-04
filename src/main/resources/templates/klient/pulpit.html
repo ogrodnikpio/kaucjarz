@@ -9,8 +9,15 @@
 <body class="bg-light">
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 <main class="container pb-5" style="max-width: 760px">
-    <h1 class="h3 mb-1">Cześć, <span th:text="${imie}">Anna</span>!</h1>
-    <p class="text-muted">To jest Twój pulpit klienta.</p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h1 class="h3 m-0">Cześć, <span th:text="${imie}">Anna</span>!</h1>
+        <span th:if="${konto != null and konto.firmowe}" class="badge text-bg-success">Konto firmowe</span>
+    </div>
+    <p th:if="${konto != null and konto.firmowe}" class="text-muted">
+        <strong th:text="${konto.nazwaFirmy}">Kawiarnia Fala Sp. z o.o.</strong> ·
+        NIP <span th:text="${konto.nipSformatowany}">583-000-11-22</span>
+    </p>
+    <p th:unless="${konto != null and konto.firmowe}" class="text-muted">To jest Twój pulpit klienta.</p>
 
     <!-- US-B2C-05 KA1: saldo -->
     <section class="karta-saldo mb-4">
@@ -61,7 +68,20 @@
                 <i class="bi bi-chevron-right kafel-strzalka"></i>
             </a>
         </div>
+        <div th:if="${konto != null and konto.firmowe}" class="col-sm-6">
+            <!-- US-B2B-01 -->
+            <a th:href="@{/klient/firma}" class="kafel">
+                <span class="kafel-ikona"><i class="bi bi-building"></i></span>
+                <span><span class="kafel-tytul">Dane firmy i faktury</span>
+                      <span class="kafel-opis">Nazwa, NIP i adres do faktury</span></span>
+                <i class="bi bi-chevron-right kafel-strzalka"></i>
+            </a>
+        </div>
     </div>
+
+    <p th:unless="${konto != null and konto.firmowe}" class="small text-muted mt-4 mb-0">
+        Prowadzisz firmę lub biuro? <a th:href="@{/klient/firma}">Dodaj dane firmy do faktury (B2B)</a>.
+    </p>
 </main>
 </body>
 </html>

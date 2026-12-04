@@ -163,12 +163,12 @@
     <div class="container">
         <h2 class="h1 fw-bold text-center mb-5">Dołącz do Kaucjarza</h2>
         <div class="row g-4">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="card karta-roli h-100 border-success">
-                    <div class="card-body p-4">
+                    <div class="card-body p-4 d-flex flex-column">
                         <div class="ikona mb-2">🏠</div>
                         <h3 class="h4">Oddajesz opakowania</h3>
-                        <ul class="text-muted">
+                        <ul class="text-muted flex-grow-1">
                             <li>odbiór spod drzwi w wybranym oknie 2-godzinnym</li>
                             <li>status zlecenia i rozliczenie każdego worka w aplikacji</li>
                             <li>kaucja na saldo: wypłata na konto albo darowizna dla fundacji</li>
@@ -177,13 +177,28 @@
                     </div>
                 </div>
             </div>
-            <!-- KA4: sekcja dla kurierów, id="kurierzy" -->
-            <div class="col-md-6" id="kurierzy">
+            <!-- US-B2B-01: konto firmowe -->
+            <div class="col-md-4" id="firmy">
                 <div class="card karta-roli h-100">
-                    <div class="card-body p-4">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="ikona mb-2">🏢</div>
+                        <h3 class="h4">Dla firm (B2B)</h3>
+                        <ul class="text-muted flex-grow-1">
+                            <li>odbiór opakowań z biura, kawiarni lub restauracji</li>
+                            <li>dane firmy i NIP zapisane w panelu do faktury</li>
+                            <li>rozliczenie na saldo albo darowizna na fundację</li>
+                        </ul>
+                        <a th:href="@{/rejestracja-firmy}" class="btn btn-outline-success btn-lg w-100">Załóż konto firmowe</a>
+                    </div>
+                </div>
+            </div>
+            <!-- KA4: sekcja dla kurierów, id="kurierzy" -->
+            <div class="col-md-4" id="kurierzy">
+                <div class="card karta-roli h-100">
+                    <div class="card-body p-4 d-flex flex-column">
                         <div class="ikona mb-2">🚐</div>
                         <h3 class="h4">Chcesz jeździć jako kurier</h3>
-                        <ul class="text-muted">
+                        <ul class="text-muted flex-grow-1">
                             <li>odbierasz zawiązane worki z kodami, niczego nie liczysz na miejscu</li>
                             <li>kursy na dziś w telefonie, ułożone według godzin</li>
                             <li>wybierasz dzielnicę, w której chcesz jeździć</li>

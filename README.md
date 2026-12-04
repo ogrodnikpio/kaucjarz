@@ -24,8 +24,9 @@ Projekt zaliczeniowy: odbiór opakowań kaucyjnych spod drzwi. Wymagania: `../wy
 | US-KUR-04 | Drugi tryb kuriera (Z-10): przy odbiorze „Do huba” albo „Do punktu zwrotu”; w punkcie kurier wpisuje sztuki z paragonu i dodaje zdjęcie (mock), klient dostaje netto jak po hubie, kurier widzi „Moje rozliczenie z firmą” | zrobione, 8 testów |
 | US-ADM-04 | Stawka kuriera za sztukę w „Cennik” (domyślnie 0,05 zł, z prowizji firmy, ostrzeżenie gdy > prowizja), „Rozliczenia kurierów”: kto ile ma oddać, historia paragonów, „Oznacz wpłatę” (symulacja) | zrobione, 4 testy + 1 test kalkulatora |
 | US-KUR-05 | „Wolne zlecenia”: kurier widzi wszystkie wolne zlecenia (bez ulicy i klienta), filtruje po dniu, strefie i oknie, klika „Biorę”; wygrywa pierwszy (blokada wiersza); „Rezygnuję” do 20:00 dnia przed odbiorem | zrobione, 12 testów |
+| US-B2B-01 | Konto firmowe (B2B): rejestracja firmy (`/rejestracja-firmy`) z nazwą, NIP-em (10 cyfr) i adresem do faktury, karta „Dla firm” na stronie startowej, badge i kafel „Dane firmy i faktury” (`/klient/firma`), oznaczenie `B2B` u admina | zrobione, 7 testów integracyjnych + 4 jednostkowe |
 
-Wszystkie historyjki MVP są zrobione. Razem 162 testy (`./mvnw test`). B2B jest poza MVP.
+Wszystkie historyjki MVP są zrobione (plus `US-B2B-01` z etapu B2B). Razem 174 testy (`./mvnw test`).
 
 ## Wymagania
 - Java 21 (sprawdź: `java -version`)
@@ -48,6 +49,7 @@ Testy: `./mvnw test`
 | kurier@kaucjarz.demo | KURIER | /kurier |
 | kurier2@kaucjarz.demo | KURIER | /kurier |
 | klient2@kaucjarz.demo | KLIENT | /klient (jego zlecenia są w kursach Marka) |
+| firma@kaucjarz.demo | KLIENT (B2B) | /klient (konto firmowe: Kawiarnia Fala Sp. z o.o., NIP 583-000-11-22) |
 | admin@kaucjarz.demo | ADMIN | /admin |
 
 ## Jak sprawdzić US-B2C-01 ręcznie
@@ -193,6 +195,13 @@ Nowe kolumny i tabele dodaje Hibernate sam (`ddl-auto=update`), więc nie trzeba
 5. **KA7** „Rezygnuję” przy zleceniu na pojutrze lub dalej → wraca na listę wolnych. Przy zleceniu na jutro po 20:00 przycisku nie ma.
 
 Przy starcie, gdy Tomasz nie ma żadnego wolnego zlecenia, demo dodaje mu 4 nowe (Wrzeszcz, Oliwa, Przymorze, różne dni).
+
+## Jak sprawdzić US-B2B-01 (konto firmowe) ręcznie
+1. Wyloguj się i otwórz http://localhost:8080 → w sekcji „Dołącz do Kaucjarza” kliknij **„Załóż konto firmowe”** (`/rejestracja-firmy`).
+2. Wpisz niepoprawny NIP (np. `12345`) → błąd „NIP musi składać się z 10 cyfr”, konto nie powstaje.
+3. Popraw NIP (np. `583-000-11-22`), zaznacz zgodę i wyślij → trafiasz na pulpit z etykietą **„Konto firmowe”**, nazwą firmy, sformatowanym NIP-em i kaflem **„Dane firmy i faktury”**.
+4. Możesz też zalogować się na gotowe konto demo `firma@kaucjarz.demo` (hasło `demo1234`) → wejdź w **„Dane firmy i faktury”** (`/klient/firma`), zmień dane i zapisz.
+5. Jako `firma@kaucjarz.demo` zamów odbiór, a potem zaloguj się jako `admin@kaucjarz.demo` → w „Zlecenia do przypisania” przy zleceniu firmy widać niebieski badge `B2B · Kawiarnia Fala Sp. z o.o.`.
 
 ## Baza danych
 Plik `data/kaucjarz.mv.db` (powstaje przy pierwszym starcie). Kody worków (KW-100001, KW-100002 …) nadaje aplikacja po kolei i są unikalne w całej bazie.

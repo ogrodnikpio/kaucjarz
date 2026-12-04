@@ -5,7 +5,11 @@
 <div th:fragment="karta(z)" class="card mb-2 shadow-sm">
     <div class="card-body py-2">
         <div class="d-flex justify-content-between flex-wrap gap-1">
-            <strong th:text="${z.numer}">ZL-000001</strong>
+            <span>
+                <strong th:text="${z.numer}">ZL-000001</strong>
+                <span th:if="${z.klient != null and z.klient.firmowe}" class="badge text-bg-info ms-1"
+                      th:text="'B2B · ' + ${z.klient.nazwaFirmy}">B2B · Kawiarnia Fala</span>
+            </span>
             <span th:replace="~{fragmenty/uklad :: status(${z.status})}"></span>
         </div>
         <div class="small">

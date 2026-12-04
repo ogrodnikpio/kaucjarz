@@ -65,6 +65,42 @@ public class RejestracjaService {
         }
     }
 
+    /**
+     * US-B2B-01: rejestracja konta firmowego (rola KLIENT z danymi do faktury).
+     */
+    @Transactional
+    public Konto zarejestrujFirme(FormularzRejestracjiFirmy f) {
+        String email = normalizujEmail(f.getEmail());
+        if (konta.existsByEmail(email)) {
+            throw new EmailZajetyException(email);
+        }
+        Konto konto = Konto.firmowe(
+                email,
+                passwordEncoder.encode(f.getHaslo()),
+                f.getImie().trim(),
+                f.getNazwaFirmy().trim(),
+                FormularzRejestracjiFirmy.normalizujNip(f.getNip()),
+                f.getAdresFaktury().trim(),
+                Instant.now(clock));
+        try {
+            return konta.saveAndFlush(konto);
+        } catch (DataIntegrityViolationException e) {
+            throw new EmailZajetyException(email);
+        }
+    }
+
+    /** US-B2B-01: aktualizacja (lub dodanie) danych firmy na istniejącym koncie klienta. */
+    @Transactional
+    public Konto zapiszDaneFirmy(String emailKlienta, FormularzDanychFirmy f) {
+        Konto konto = konta.findByEmail(emailKlienta)
+                .orElseThrow(() -> new IllegalStateException("Brak konta: " + emailKlienta));
+        konto.zapiszDaneFirmy(
+                f.getNazwaFirmy().trim(),
+                FormularzRejestracjiFirmy.normalizujNip(f.getNip()),
+                f.getAdresFaktury().trim());
+        return konta.save(konto);
+    }
+
     /** "Jan@Example.com " i "jan@example.com" to ten sam adres. */
     public static String normalizujEmail(String email) {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);

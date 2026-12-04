@@ -24,7 +24,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 // strony publiczne
-                .requestMatchers("/", "/rejestracja", "/zostan-kurierem", "/logowanie", "/polityka-prywatnosci", "/jak-przygotowac-worek",
+                .requestMatchers("/", "/rejestracja", "/rejestracja-firmy", "/zostan-kurierem", "/logowanie", "/polityka-prywatnosci", "/jak-przygotowac-worek",
                         "/webjars/**", "/css/**", "/error").permitAll()
                 // konsola H2 (domyślnie dostępna tylko z tego samego komputera)
                 .requestMatchers("/h2-console/**").permitAll()

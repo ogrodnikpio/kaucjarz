@@ -98,6 +98,7 @@ public class DaneDemo implements ApplicationRunner {
         dodajJesliBrak("kurier2@kaucjarz.demo", "Kasia", Rola.KURIER);   // do pokazania zmiany kuriera (US-ADM-01 KA3)
         dodajJesliBrak("klient@kaucjarz.demo", "Anna", Rola.KLIENT);
         dodajJesliBrak("klient2@kaucjarz.demo", "Tomasz", Rola.KLIENT);   // jego zlecenia są w kursach kuriera
+        dodajFirmeDemoJesliBrak();   // US-B2B-01: przykładowe konto firmowe do prezentacji
 
         // Strefy obsługi [Z-4]: przykładowe kody pocztowe trzech dzielnic Gdańska (do prezentacji,
         // nie jest to pełna lista kodów tych dzielnic). Kod do sprawdzenia na pokazie: 80-233.
@@ -387,5 +388,19 @@ public class DaneDemo implements ApplicationRunner {
         }
         konta.save(new Konto(email, passwordEncoder.encode(HASLO_DEMO), imie, rola, Instant.now(clock)));
         log.info("Dane demo: utworzono konto {} ({}), hasło: {}", email, rola, HASLO_DEMO);
+    }
+
+    /** US-B2B-01: przykładowe konto firmowe z danymi do faktury i zapisanym adresem odbioru. */
+    private void dodajFirmeDemoJesliBrak() {
+        String email = "firma@kaucjarz.demo";
+        if (konta.existsByEmail(email)) {
+            return;
+        }
+        Konto firma = Konto.firmowe(email, passwordEncoder.encode(HASLO_DEMO), "Kamil",
+                "Kawiarnia Fala Sp. z o.o.", "5830001122", "ul. Grunwaldzka 100, 80-244 Gdańsk",
+                Instant.now(clock));
+        firma.zapamietajAdres("Grunwaldzka 100", "80-244", "Gdańsk", "Wejście od zaplecza, kod do bramy 1234");
+        konta.save(firma);
+        log.info("Dane demo: utworzono konto firmowe {} (B2B), hasło: {}", email, HASLO_DEMO);
     }
 }

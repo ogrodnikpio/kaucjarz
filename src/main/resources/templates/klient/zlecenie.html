@@ -71,7 +71,7 @@
         <ul class="list-unstyled mb-0">
             <li th:each="w : ${worki}" class="d-flex justify-content-between border-bottom py-1">
                 <code class="fs-5" th:text="${w.kod}">KW-000123</code>
-                <span class="small text-muted" th:text="${w.stan}">czeka na odbiór</span>
+                <span class="small text-muted" th:text="${zlecenie.status.name() == 'ROZLICZONE' and zlecenie.doPunktuZwrotu} ? 'oddany w punkcie zwrotu' : ${w.stan}">czeka na odbiór</span>
             </li>
         </ul>
         <p th:if="*{notatkaKuriera}" class="small text-muted mb-0 mt-1">
@@ -82,6 +82,8 @@
     <!-- US-B2C-04 KA4: rozliczenie (tylko po zatwierdzeniu w hubie) -->
     <div th:if="${rozliczenie}" class="bg-white border rounded p-3 mb-3" th:with="r=${rozliczenie}">
         <h2 class="h6">Rozliczenie</h2>
+        <!-- US-KUR-04 KA8: dopisek, skąd pochodzą liczby (kwot kuriera klient nie widzi) -->
+        <p th:if="${r.zPunktuZwrotu}" class="small text-muted mb-2">Rozliczone w punkcie zwrotu (paragon z automatu).</p>
         <table class="table table-sm mb-2">
             <tr th:each="e : ${r.przyjete}">
                 <td th:text="${e.key.etykieta}">Butelka PET</td>

@@ -37,6 +37,13 @@ public class AdminKonfiguracjaController {
         model.addAttribute("cennik", c);
         model.addAttribute("modele", ModelProwizji.values());
         model.addAttribute("ostrzezenie", CennikService.ostrzezenie(c.getModel(), c.getStawka()));
+        // US-ADM-04 KA1, KA2: stawka kuriera w punkcie zwrotu
+        int stawkaKuriera = cennik.stawkaKuriera();
+        model.addAttribute("stawkaKuriera", stawkaKuriera);
+        model.addAttribute("ostrzezenieKuriera", CennikService.ostrzezenieKuriera(c, stawkaKuriera));
+        if (!model.containsAttribute("wartoscKuriera")) {
+            model.addAttribute("wartoscKuriera", kwoty.zl(stawkaKuriera).replace(" zł", ""));
+        }
         if (!model.containsAttribute("wybranyModel")) {
             model.addAttribute("wybranyModel", c.getModel());
             // wartość w polu: "0,10" dla stałej opłaty, "15" dla procentu
@@ -57,6 +64,20 @@ public class AdminKonfiguracjaController {
             flash.addFlashAttribute("blad", e.getMessage());
             flash.addFlashAttribute("wybranyModel", model);
             flash.addFlashAttribute("wartosc", wartosc);
+        }
+        return "redirect:/admin/cennik";
+    }
+
+    /** US-ADM-04 KA1: nowa stawka kuriera za sztukę w punkcie zwrotu. */
+    @PostMapping("/admin/cennik/kurier")
+    public String zapiszStawkeKuriera(@RequestParam(required = false) String wartoscKuriera, RedirectAttributes flash) {
+        try {
+            var s = cennik.zmienStawkeKuriera(wartoscKuriera);
+            flash.addFlashAttribute("komunikat", "Zapisano. Stawka kuriera " + kwoty.zl(s.getGroszyZaSztuke())
+                    + "/szt. obowiązuje dla paragonów rozliczanych od teraz.");
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("blad", e.getMessage());
+            flash.addFlashAttribute("wartoscKuriera", wartoscKuriera);
         }
         return "redirect:/admin/cennik";
     }

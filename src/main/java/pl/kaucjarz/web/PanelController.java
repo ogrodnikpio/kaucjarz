@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import pl.kaucjarz.konto.KontoRepository;
 import pl.kaucjarz.konto.StatusKonta;
 import pl.kaucjarz.konto.Rola;
+import pl.kaucjarz.rozliczenie.PunktZwrotuService;
+import pl.kaucjarz.rozliczenie.RozliczeniaKurierowService;
 import pl.kaucjarz.rozliczenie.SaldoService;
 import pl.kaucjarz.zlecenie.KursyKurieraService;
 
@@ -22,11 +24,16 @@ public class PanelController {
     private final KontoRepository konta;
     private final KursyKurieraService kursy;
     private final SaldoService saldo;
+    private final PunktZwrotuService punkt;
+    private final RozliczeniaKurierowService rozliczeniaKurierow;
 
-    public PanelController(KontoRepository konta, KursyKurieraService kursy, SaldoService saldo) {
+    public PanelController(KontoRepository konta, KursyKurieraService kursy, SaldoService saldo,
+                           PunktZwrotuService punkt, RozliczeniaKurierowService rozliczeniaKurierow) {
         this.konta = konta;
         this.kursy = kursy;
         this.saldo = saldo;
+        this.punkt = punkt;
+        this.rozliczeniaKurierow = rozliczeniaKurierow;
     }
 
     /** Pulpit klienta z saldem (US-B2C-05 KA1). */
@@ -50,6 +57,9 @@ public class PanelController {
         dodajImie(principal, model);
         model.addAttribute("dzis", kursy.dzis());
         model.addAttribute("kursy", kursy.kursyNaDzis(principal.getName()));
+        // US-KUR-04 KA3, KA6: paragony do rozliczenia i kwota do oddania firmie
+        model.addAttribute("doRozliczenia", punkt.doRozliczenia(principal.getName()));
+        model.addAttribute("saldoKurieraGroszy", rozliczeniaKurierow.saldoGroszy(principal.getName()));
         return "kurier/panel";
     }
 

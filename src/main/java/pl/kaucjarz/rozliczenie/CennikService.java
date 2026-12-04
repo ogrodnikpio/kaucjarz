@@ -23,14 +23,42 @@ public class CennikService {
 
     private static final Pattern KWOTA = Pattern.compile("(\\d{1,2})(?:[,.](\\d{1,2}))?");
 
+    /** Domyślna stawka kuriera w punkcie zwrotu (US-ADM-04 KA1): 0,05 zł za sztukę. */
+    public static final int DOMYSLNA_STAWKA_KURIERA_GROSZY = 5;
+
     private final CennikRepository cenniki;
+    private final StawkaKurieraRepository stawkiKuriera;
     private final PrzeliczenieService przeliczenie;
     private final Clock clock;
 
-    public CennikService(CennikRepository cenniki, PrzeliczenieService przeliczenie, Clock clock) {
+    public CennikService(CennikRepository cenniki, StawkaKurieraRepository stawkiKuriera,
+                         PrzeliczenieService przeliczenie, Clock clock) {
         this.cenniki = cenniki;
+        this.stawkiKuriera = stawkiKuriera;
         this.przeliczenie = przeliczenie;
         this.clock = clock;
+    }
+
+    /** Aktualna stawka kuriera w groszach za sztukę (najnowsza wersja albo domyślna). */
+    @Transactional(readOnly = true)
+    public int stawkaKuriera() {
+        return stawkiKuriera.findFirstByOrderByObowiazujeOdDescIdDesc()
+                .map(StawkaKuriera::getGroszyZaSztuke).orElse(DOMYSLNA_STAWKA_KURIERA_GROSZY);
+    }
+
+    /** US-ADM-04 KA2: firma dopłaca, gdy kurier dostaje za sztukę więcej niż stała prowizja. */
+    public static boolean ostrzezenieKuriera(Cennik c, int stawkaKuriera) {
+        return c.getModel() == ModelProwizji.STALA_ZA_SZTUKE && stawkaKuriera > c.getStawka();
+    }
+
+    /** US-ADM-04 KA1: nowa wersja stawki kuriera, 0,00–10,00 zł. */
+    @Transactional
+    public StawkaKuriera zmienStawkeKuriera(String wartosc) {
+        int grosze = zlNaGrosze(wartosc);
+        if (grosze > MAKS_STALA_GROSZY) {
+            throw new IllegalArgumentException("Stawka kuriera może wynosić od 0,00 do 10,00 zł.");
+        }
+        return stawkiKuriera.save(new StawkaKuriera(grosze, Instant.now(clock)));
     }
 
     @Transactional(readOnly = true)

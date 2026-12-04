@@ -17,6 +17,30 @@
     </p>
 
     <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <!-- US-KUR-04 KA6: ile mam oddać firmie (kaucje z paragonów minus mój udział, minus wpłaty) -->
+    <a th:href="@{/kurier/rozliczenie}" class="kafel mb-3">
+        <span class="kafel-ikona"><i class="bi bi-cash-coin"></i></span>
+        <span><span class="kafel-tytul">Moje rozliczenie z firmą</span>
+              <span class="kafel-opis">Do oddania: <strong th:text="${@kwoty.zl(saldoKurieraGroszy)}">12,30 zł</strong></span></span>
+        <i class="bi bi-chevron-right kafel-strzalka"></i>
+    </a>
+
+    <!-- US-KUR-04 KA3: zlecenia wiezione do punktu zwrotu, także z poprzednich dni -->
+    <th:block th:unless="${#lists.isEmpty(doRozliczenia)}">
+    <h2 class="h5">Do rozliczenia w punkcie zwrotu</h2>
+    <div th:each="z : ${doRozliczenia}" class="card mb-2 shadow-sm border-warning">
+        <div class="card-body py-2">
+            <div class="fw-semibold"><span th:text="${z.numer}">ZL-000001</span> ·
+                <span th:text="${z.ulica}">Grunwaldzka 10/4</span></div>
+            <div class="small text-muted">odebrane <span th:text="${#temporals.format(z.dataOdbioru, 'd MMMM')}">3 grudnia</span> ·
+                worki: <span th:text="${z.liczbaOdebranychWorkow}">2</span></div>
+            <a th:href="@{/kurier/zlecenia/{id}/paragon(id=${z.id})}" class="btn btn-warning btn-sm w-100 mt-2"><i class="bi bi-receipt"></i>Rozlicz paragon</a>
+        </div>
+    </div>
+    <h2 class="h5 mt-4">Kursy na dziś</h2>
+    </th:block>
 
     <!-- KA4 -->
     <div th:if="${#lists.isEmpty(kursy)}" class="alert alert-secondary">Brak kursów na dziś</div>
@@ -48,6 +72,7 @@
                 <span th:text="${z.numer}">ZL-000001</span> ·
                 klient: <span th:text="${z.klient.imie}">Anna</span> ·
                 worki: <strong th:text="${z.liczbaWorkow}">2</strong>
+                <span th:if="${z.doPunktuZwrotu}" class="badge text-bg-warning">punkt zwrotu</span>
             </div>
             <!-- US-KUR-02: wejście w kurs, tylko dopóki czeka na odbiór -->
             <a th:if="${z.status.name() == 'PRZYPISANE'}" th:href="@{/kurier/zlecenia/{id}(id=${z.id})}"

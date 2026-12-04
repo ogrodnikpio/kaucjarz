@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  US-ADM-04 KA4–KA6: historia kuriera (paragony i wpłaty) oraz „Oznacz wpłatę” na całą kwotę (symulacja).
+  Przycisk otwiera okienko z potwierdzeniem, a dopiero przycisk w okienku wysyła formularz.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Rozliczenie kuriera')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 860px">
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin/rozliczenia-kurierow}, 'Rozliczenia kurierów')}"></a>
+    <h1 class="h3 mt-2"><span th:text="${kurier.imie}">Marek</span>
+        <span class="fs-6 text-muted" th:text="${kurier.email}">kurier@kaucjarz.demo</span></h1>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <div class="card card-body shadow-sm mb-3 d-flex flex-row flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <div class="text-muted small">Do oddania firmie</div>
+            <div class="fs-3 fw-bold" th:text="${@kwoty.zl(saldoGroszy)}">12,30 zł</div>
+        </div>
+        <button th:if="${saldoGroszy > 0}" type="button" class="btn btn-success"
+                data-bs-toggle="modal" data-bs-target="#oknoWplaty"><i class="bi bi-cash"></i>Oznacz wpłatę</button>
+    </div>
+
+    <div th:if="${saldoGroszy > 0}" class="modal fade" id="oknoWplaty" tabindex="-1" aria-labelledby="tytulWplaty" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="tytulWplaty">Oznaczyć wpłatę?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                </div>
+                <div class="modal-body">
+                    Kurier <strong th:text="${kurier.imie}">Marek</strong> oddał
+                    <strong th:text="${@kwoty.zl(saldoGroszy)}">12,30 zł</strong>. Wersja demonstracyjna: przelew nie jest sprawdzany.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <form th:action="@{/admin/rozliczenia-kurierow/{id}/wplata(id=${kurier.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-success">Tak, oznacz wpłatę</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5">Historia</h2>
+    <div th:if="${#lists.isEmpty(historia)}" class="alert alert-secondary">Brak operacji.</div>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(historia)}">
+    <table class="table table-sm bg-white border">
+        <thead><tr><th>Data</th><th>Operacja</th><th class="text-end">Sztuki</th><th class="text-end">Kaucja</th>
+            <th class="text-end">Udział kuriera</th><th class="text-end">Kwota</th><th>Paragon</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${historia}" th:with="o=${p.operacja}, r=${p.rozliczenie}">
+            <td class="text-nowrap" th:text="${#temporals.format(o.kiedyLokalnie, 'd MMM, HH:mm')}">4 gru, 10:15</td>
+            <td><span th:text="${o.typ.etykieta}">Paragon</span>
+                <span th:if="${o.zlecenie}" th:text="${o.zlecenie.numer}">ZL-000001</span></td>
+            <td class="text-end" th:text="${r} ? ${r.przyjeteRazem} : ''">30</td>
+            <td class="text-end text-nowrap" th:text="${r} ? ${@kwoty.zl(r.bruttoGroszy)} : ''">15,00 zł</td>
+            <td class="text-end text-nowrap" th:text="${r} ? ${@kwoty.zl(r.udzialKurieraGroszy)} : ''">1,50 zł</td>
+            <td class="text-end text-nowrap fw-bold" th:text="${@kwoty.zl(o.kwotaGroszy)}">13,50 zł</td>
+            <td class="small" th:text="${r} ? ${r.paragonPlik} : ''">paragon.jpg</td>
+        </tr>
+        </tbody>
+    </table>
+    </div>
+</main>
+</body>
+</html>

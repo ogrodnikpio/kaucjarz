@@ -44,6 +44,7 @@ class ZgloszenieKurieraTest {
     static final RequestPostProcessor ADMIN = user("ola@example.com").roles("ADMIN");
 
     @Autowired MockMvc mvc;
+    @Autowired pl.kaucjarz.rozliczenie.OperacjaKurieraRepository operacjeKuriera;
     @Autowired KontoRepository konta;
     @Autowired StrefaRepository strefy;
     @Autowired ZlecenieRepository zlecenia;
@@ -53,6 +54,7 @@ class ZgloszenieKurieraTest {
 
     @BeforeEach
     void przygotuj() {
+        operacjeKuriera.deleteAll();   // saldo kuriera (US-KUR-04) wskazuje na zlecenia i konta
         operacje.deleteAll();
         rozliczenia.deleteAll();
         worki.deleteAll();

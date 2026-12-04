@@ -49,6 +49,7 @@
                 <span th:each="e, it : ${r.przyjete}"><span th:text="${e.key.etykieta}">PET</span>:
                     <span th:text="${e.value}">40</span><span th:unless="${it.last}"> · </span></span>
                 <span th:if="${r.odrzuconeRazem > 0}" class="text-danger"> · odrzucone: <span th:text="${r.odrzuconeRazem}">2</span></span>
+                <div th:if="${r.zPunktuZwrotu}" class="text-muted">rozliczone w punkcie zwrotu (paragon z automatu)</div>
                 <div>
                     brutto <span th:text="${@kwoty.zl(r.bruttoGroszy)}">35,00 zł</span>
                     − prowizja <span th:text="${@kwoty.zl(r.prowizjaGroszy)}">6,50 zł</span>

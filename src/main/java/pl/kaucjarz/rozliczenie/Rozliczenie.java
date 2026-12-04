@@ -55,6 +55,20 @@ public class Rozliczenie {
     @Column(name = "rozliczono_at", nullable = false)
     private Instant rozliczonoAt;
 
+    // ----- Tylko dla rozliczeń w punkcie zwrotu (Z-10, US-KUR-04). W rozliczeniach z huba puste. -----
+
+    /** Stawka kuriera z chwili rozliczenia, w groszach za sztukę (US-ADM-04 KA1). */
+    @Column(name = "stawka_kuriera_groszy")
+    private Integer stawkaKurieraGroszy;
+
+    /** Ile kurier zatrzymał dla siebie (US-KUR-04 KA4). */
+    @Column(name = "udzial_kuriera_groszy")
+    private Long udzialKurieraGroszy;
+
+    /** Nazwa pliku ze zdjęciem paragonu. Mock: samego pliku nie przechowujemy. */
+    @Column(name = "paragon_plik", length = 255)
+    private String paragonPlik;
+
     protected Rozliczenie() {
         // wymagany przez JPA
     }
@@ -74,6 +88,30 @@ public class Rozliczenie {
         this.stawkaProwizji = cennik.getStawka();
         this.rozliczonoAt = teraz;
     }
+
+    /**
+     * Rozliczenie paragonu z punktu zwrotu (US-KUR-04 KA4). Odrzuconych nie modelujemy (Won't), więc są 0.
+     */
+    public static Rozliczenie zPunktuZwrotu(Zlecenie zlecenie, Wynik w, Cennik cennik, int stawkaKuriera,
+                                           long udzialKuriera, String paragonPlik, Instant teraz) {
+        Rozliczenie r = new Rozliczenie(zlecenie, w, new int[3], cennik, teraz);
+        r.stawkaKurieraGroszy = stawkaKuriera;
+        r.udzialKurieraGroszy = udzialKuriera;
+        r.paragonPlik = paragonPlik;
+        return r;
+    }
+
+    /** Czy to rozliczenie z punktu zwrotu (klient widzi dopisek, US-KUR-04 KA8). */
+    public boolean isZPunktuZwrotu() { return udzialKurieraGroszy != null; }
+
+    /** Ile kurier ma oddać firmie z tego paragonu: brutto − udział (US-KUR-04 KA4). */
+    public long getDoOddaniaGroszy() {
+        return udzialKurieraGroszy == null ? 0 : bruttoGroszy - udzialKurieraGroszy;
+    }
+
+    public Integer getStawkaKurieraGroszy() { return stawkaKurieraGroszy; }
+    public Long getUdzialKurieraGroszy() { return udzialKurieraGroszy; }
+    public String getParagonPlik() { return paragonPlik; }
 
     public Map<TypOpakowania, Integer> getPrzyjete() {
         Map<TypOpakowania, Integer> m = new EnumMap<>(TypOpakowania.class);

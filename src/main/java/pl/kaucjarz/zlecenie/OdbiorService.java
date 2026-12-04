@@ -85,7 +85,7 @@ public class OdbiorService {
             }
         });
         z.potwierdzOdbior(n, f.getNotatka() == null || f.getNotatka().isEmpty() ? null : f.getNotatka(),
-                Instant.now(clock));
+                f.getCel(), Instant.now(clock));   // US-KUR-04 KA1: cel hub albo punkt zwrotu
         return true;
     }
 

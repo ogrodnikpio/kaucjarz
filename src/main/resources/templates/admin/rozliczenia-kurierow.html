@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- US-ADM-04 KA3: kurierzy, którzy mają oddać firmie kaucje z punktów zwrotu. -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Rozliczenia kurierów')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 760px">
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin}, 'Panel admina')}"></a>
+    <h1 class="h3 mt-2">Rozliczenia kurierów</h1>
+    <p class="text-muted">Kaucje z paragonów z punktów zwrotu minus udział kuriera. Razem do odebrania:
+        <strong th:text="${@kwoty.zl(sumaGroszy)}">24,60 zł</strong></p>
+
+    <div th:if="${#lists.isEmpty(dlugi)}" class="alert alert-secondary">Żaden kurier nie ma nic do oddania.</div>
+    <div class="list-group shadow-sm">
+        <a th:each="d : ${dlugi}" th:href="@{/admin/rozliczenia-kurierow/{id}(id=${d.kurierId})}"
+           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <span><strong th:text="${d.imie}">Marek</strong> · <span class="small" th:text="${d.email}">kurier@kaucjarz.demo</span></span>
+            <strong class="text-danger" th:text="${@kwoty.zl(d.kwotaGroszy)}">12,30 zł</strong>
+        </a>
+    </div>
+</main>
+</body>
+</html>

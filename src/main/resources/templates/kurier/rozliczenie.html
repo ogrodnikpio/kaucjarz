@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  US-KUR-04 KA6: ile kurier ma oddać firmie (suma kaucji z paragonów minus jego udział, minus wpłaty)
+  i historia operacji. KA3: zlecenia czekające jeszcze na paragon.
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Moje rozliczenie')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/kurier}, 'Moje kursy')}"></a>
+    <h1 class="h3 mt-2">Moje rozliczenie z firmą</h1>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+
+    <div class="card card-body shadow-sm mb-3">
+        <div class="text-muted small">Do oddania firmie</div>
+        <div class="fs-2 fw-bold" th:text="${@kwoty.zl(saldoGroszy)}">12,30 zł</div>
+        <p class="small text-muted mb-0">To kaucje z paragonów z punktów zwrotu minus Twój udział.
+            Gdy oddasz pieniądze, admin oznaczy wpłatę i kwota spadnie do zera.</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(doRozliczenia)}" class="alert alert-warning">
+        Czeka na paragon: <th:block th:each="z, it : ${doRozliczenia}">
+            <a th:href="@{/kurier/zlecenia/{id}/paragon(id=${z.id})}" th:text="${z.numer}">ZL-000001</a><span th:unless="${it.last}">, </span>
+        </th:block>
+    </div>
+
+    <h2 class="h5">Historia</h2>
+    <div th:if="${#lists.isEmpty(historia)}" class="alert alert-secondary">Nie masz jeszcze rozliczeń w punktach zwrotu.</div>
+    <div th:each="p : ${historia}" class="card mb-2 shadow-sm" th:with="o=${p.operacja}, r=${p.rozliczenie}">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between">
+                <span><strong th:text="${o.typ.etykieta}">Paragon z punktu zwrotu</strong>
+                    <span th:if="${o.zlecenie}" th:text="${o.zlecenie.numer}">ZL-000001</span></span>
+                <strong th:text="(${o.kwotaGroszy} > 0 ? '+' : '') + ${@kwoty.zl(o.kwotaGroszy)}"
+                        th:classappend="${o.kwotaGroszy} > 0 ? 'text-danger' : 'text-success'">+12,30 zł</strong>
+            </div>
+            <div class="small text-muted" th:text="${#temporals.format(o.kiedyLokalnie, 'd MMMM yyyy, HH:mm')}">4 grudnia 2026, 10:15</div>
+            <div th:if="${r}" class="small">
+                <span th:text="${r.przyjeteRazem}">30</span> szt. · kaucja <span th:text="${@kwoty.zl(r.bruttoGroszy)}">15,00 zł</span>
+                − Twój udział <span th:text="${@kwoty.zl(r.udzialKurieraGroszy)}">1,50 zł</span>
+                (<span th:text="${@kwoty.zl(r.stawkaKurieraGroszy)} + '/szt.'">0,05 zł/szt.</span>)
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

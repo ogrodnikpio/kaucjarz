@@ -41,6 +41,7 @@ class WyplataIDarowiznaTest {
     static final String RACHUNEK = "12 3456 7890 1234 5678 9012 3456";
 
     @Autowired MockMvc mvc;
+    @Autowired pl.kaucjarz.rozliczenie.OperacjaKurieraRepository operacjeKuriera;
     @Autowired OperacjaSaldaRepository operacje;
     @Autowired RozliczenieRepository rozliczenia;
     @Autowired WorekRepository worki;
@@ -55,6 +56,7 @@ class WyplataIDarowiznaTest {
 
     @BeforeEach
     void przygotuj() {
+        operacjeKuriera.deleteAll();   // saldo kuriera (US-KUR-04) wskazuje na zlecenia i konta
         operacje.deleteAll();
         rozliczenia.deleteAll();
         worki.deleteAll();

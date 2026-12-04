@@ -41,6 +41,7 @@ class RejestracjaILogowanieTest {
     static final Instant TERAZ = StalyZegar.TERAZ;
 
     @Autowired MockMvc mvc;
+    @Autowired pl.kaucjarz.rozliczenie.OperacjaKurieraRepository operacjeKuriera;
     @Autowired KontoRepository konta;
     @Autowired ZlecenieRepository zlecenia;
     @Autowired pl.kaucjarz.zlecenie.WorekRepository worki;
@@ -50,6 +51,7 @@ class RejestracjaILogowanieTest {
 
     @BeforeEach
     void wyczyscBaze() {
+        operacjeKuriera.deleteAll();   // saldo kuriera (US-KUR-04) wskazuje na zlecenia i konta
         operacjeSalda.deleteAll();
         rozliczeniaRepo.deleteAll();
         worki.deleteAll();     // worki wskazują na zlecenia, więc najpierw one

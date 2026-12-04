@@ -25,9 +25,15 @@ import pl.kaucjarz.rozliczenie.Fundacja;
 import pl.kaucjarz.rozliczenie.FundacjaRepository;
 import pl.kaucjarz.rozliczenie.ModelProwizji;
 import pl.kaucjarz.rozliczenie.OperacjaSaldaRepository;
+import pl.kaucjarz.rozliczenie.CennikService;
+import pl.kaucjarz.rozliczenie.OperacjaKurieraRepository;
 import pl.kaucjarz.rozliczenie.PrzeliczenieService;
+import pl.kaucjarz.rozliczenie.PunktZwrotuService;
+import pl.kaucjarz.rozliczenie.StawkaKuriera;
+import pl.kaucjarz.rozliczenie.StawkaKurieraRepository;
 import pl.kaucjarz.strefa.Strefa;
 import pl.kaucjarz.strefa.StrefaRepository;
+import pl.kaucjarz.zlecenie.CelDostawy;
 import pl.kaucjarz.zlecenie.KodyWorkowService;
 import pl.kaucjarz.zlecenie.OknoOdbioru;
 import pl.kaucjarz.zlecenie.StatusZlecenia;
@@ -59,11 +65,18 @@ public class DaneDemo implements ApplicationRunner {
     private final PrzeliczenieService przeliczenie;
     private final FundacjaRepository fundacje;
     private final KodyWorkowService kody;
+    private final StawkaKurieraRepository stawkiKuriera;
+    private final OperacjaKurieraRepository operacjeKuriera;
+    private final PunktZwrotuService punktZwrotu;
 
     public DaneDemo(KontoRepository konta, PasswordEncoder passwordEncoder, Clock clock,
                     StrefaRepository strefy, ZlecenieRepository zlecenia, CennikRepository cenniki,
                     WorekRepository worki, OperacjaSaldaRepository operacje, PrzeliczenieService przeliczenie,
-                    FundacjaRepository fundacje, KodyWorkowService kody) {
+                    FundacjaRepository fundacje, KodyWorkowService kody, StawkaKurieraRepository stawkiKuriera,
+                    OperacjaKurieraRepository operacjeKuriera, PunktZwrotuService punktZwrotu) {
+        this.stawkiKuriera = stawkiKuriera;
+        this.operacjeKuriera = operacjeKuriera;
+        this.punktZwrotu = punktZwrotu;
         this.fundacje = fundacje;
         this.kody = kody;
         this.cenniki = cenniki;
@@ -111,6 +124,53 @@ public class DaneDemo implements ApplicationRunner {
         dodajKursyNaDzisJesliBrak();
         dodajRozliczenieDemoJesliBrak();
         dodajZapisanyAdresJesliBrak();
+
+        // US-ADM-04: stawka kuriera w punkcie zwrotu 0,05 zł/szt.
+        if (stawkiKuriera.count() == 0) {
+            stawkiKuriera.save(new StawkaKuriera(CennikService.DOMYSLNA_STAWKA_KURIERA_GROSZY, Instant.now(clock)));
+            log.info("Dane demo: stawka kuriera 0,05 zł/szt.");
+        }
+        dodajPunktZwrotuDemoJesliBrak();
+    }
+
+    /**
+     * US-KUR-04 i US-ADM-04 na pokaz:
+     * - Kasia rozliczyła wczoraj paragon (60 PET + 30 puszek = 45,00 zł kaucji), więc admin widzi jej dług,
+     * - Marek ma zlecenie odebrane wczoraj do punktu zwrotu, które czeka na paragon (pokaz formularza).
+     * Kwoty liczy ten sam serwis co w aplikacji. Po rozliczeniu na pokazie restart doda nowe zlecenie do paragonu.
+     */
+    private void dodajPunktZwrotuDemoJesliBrak() {
+        Konto tomasz = konta.findByEmail("klient2@kaucjarz.demo").orElseThrow();
+        Strefa oliwa = strefy.znajdzAktywnaDlaKodu("80-309").orElseThrow();
+        Instant wczoraj = Instant.now(clock).minus(Duration.ofDays(1));
+        LocalDate dzienWczoraj = LocalDate.now(clock).minusDays(1);
+
+        if (operacjeKuriera.count() == 0) {
+            Konto kasia = konta.findByEmail("kurier2@kaucjarz.demo").orElseThrow();
+            Zlecenie z = odebraneDoPunktu(tomasz, kasia, oliwa, "Kołobrzeska 20/3", dzienWczoraj,
+                    OknoOdbioru.OKNO_10_12, wczoraj);
+            punktZwrotu.zapiszRozliczenie(z, 60, 30, 0, "paragon-butelkomat-demo.jpg");
+            log.info("Dane demo: paragon z punktu zwrotu dla {} (kurier {})", z.getNumer(), kasia.getEmail());
+        }
+        String marekEmail = "kurier@kaucjarz.demo";
+        if (punktZwrotu.doRozliczenia(marekEmail).isEmpty()) {
+            Konto marek = konta.findByEmail(marekEmail).orElseThrow();
+            Zlecenie z = odebraneDoPunktu(tomasz, marek, oliwa, "Pomorska 12/7", dzienWczoraj,
+                    OknoOdbioru.OKNO_16_18, wczoraj);
+            log.info("Dane demo: zlecenie {} czeka na paragon kuriera {}", z.getNumer(), marekEmail);
+        }
+    }
+
+    private Zlecenie odebraneDoPunktu(Konto klient, Konto kurier, Strefa strefa, String ulica, LocalDate dzien,
+                                     OknoOdbioru okno, Instant kiedy) {
+        Zlecenie z = new Zlecenie(klient, strefa, ulica, "80-309", "Gdańsk", null, dzien, okno, 2, 90,
+                kiedy.minus(Duration.ofDays(1)));
+        z.przypiszKurieraDemo(kurier);
+        z.ustawStatusDemo(StatusZlecenia.PRZYPISANE, kiedy.minus(Duration.ofHours(12)), null);
+        z.odebranoDemo(CelDostawy.PUNKT_ZWROTU, kiedy);
+        zlecenia.save(z);
+        kody.nadajKody(z).forEach(w -> w.oznaczOdebrany(null));
+        return z;
     }
 
     /**

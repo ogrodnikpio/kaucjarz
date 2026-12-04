@@ -238,7 +238,8 @@ class StatusIAnulowanieTest {
     void ka7_powrotDoPulpituZListyIMenuNaKazdymEkranie() throws Exception {
         String html = mvc.perform(get("/klient/zlecenia").with(ANNA))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(html).contains("href=\"/klient\"").contains("&larr; Pulpit");
+        // link „wstecz” nad tytułem (fragment wstecz w uklad.html)
+        assertThat(html).contains("href=\"/klient\" class=\"link-wstecz\"").contains("<span>Pulpit</span>");
         // link „Pulpit” w menu: prowadzi na "/", które przekierowuje do panelu według roli
         assertThat(html).contains(">Pulpit</a>");
         mvc.perform(get("/").with(ANNA)).andExpect(redirectedUrl("/klient"));

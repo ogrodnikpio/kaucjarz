@@ -9,7 +9,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 600px">
-    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin}, 'Panel admina')}"></a>
     <h1 class="h3 mt-2">Cennik</h1>
 
     <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
@@ -35,7 +35,7 @@
         </div>
         <label for="wartosc" class="form-label mt-2">Stawka: kwota w zł (np. 0,10) albo procent 0–100 (np. 15)</label>
         <input type="text" id="wartosc" name="wartosc" th:value="${wartosc}" class="form-control" style="max-width: 10rem">
-        <button type="submit" class="btn btn-success mt-3">Zapisz nową stawkę</button>
+        <button type="submit" class="btn btn-success mt-3"><i class="bi bi-check2"></i>Zapisz nową stawkę</button>
         <p class="small text-muted mt-2 mb-0">Nowa stawka dotyczy rozliczeń zatwierdzanych od teraz. Już rozliczone zlecenia zachowują swoją stawkę.</p>
     </form>
 </main>

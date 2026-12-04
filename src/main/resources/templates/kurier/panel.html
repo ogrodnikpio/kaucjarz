@@ -51,7 +51,7 @@
             </div>
             <!-- US-KUR-02: wejście w kurs, tylko dopóki czeka na odbiór -->
             <a th:if="${z.status.name() == 'PRZYPISANE'}" th:href="@{/kurier/zlecenia/{id}(id=${z.id})}"
-               class="btn btn-success btn-sm w-100 mt-2">Odbiór</a>
+               class="btn btn-success btn-sm w-100 mt-2"><i class="bi bi-box-arrow-in-down"></i>Odbiór</a>
         </div>
     </div>
 

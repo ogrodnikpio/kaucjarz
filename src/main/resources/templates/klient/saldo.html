@@ -10,7 +10,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 560px">
-    <a th:href="@{/klient}" class="small">&larr; Pulpit</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/klient}, 'Pulpit')}"></a>
     <h1 class="h3 mt-2">Twoje saldo: <span class="text-success" th:text="${@kwoty.zl(saldoGroszy)}">28,50 zł</span></h1>
     <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
 

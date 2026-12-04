@@ -11,7 +11,7 @@
 
 <main class="container" style="max-width: 560px">
     <!-- US-B2C-02 KA7: powrót bez wysyłania formularza -->
-    <a th:href="@{/klient/zlecenia}" class="small">&larr; Moje zlecenia</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/klient/zlecenia}, 'Moje zlecenia')}"></a>
     <h1 class="h3 mb-3 mt-2">Zamów odbiór</h1>
 
     <form th:action="@{/klient/zamowienie}" th:object="${formularz}" method="post" novalidate
@@ -95,7 +95,7 @@
             <div class="invalid-feedback" th:errors="*{workiPrzygotowane}">błąd</div>
         </div>
 
-        <button type="submit" class="btn btn-success w-100">Zamów odbiór</button>
+        <button type="submit" class="btn btn-success w-100"><i class="bi bi-truck"></i>Zamów odbiór</button>
     </form>
 </main>
 </body>

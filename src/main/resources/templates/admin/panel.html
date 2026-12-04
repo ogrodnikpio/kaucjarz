@@ -1,22 +1,62 @@
 <!DOCTYPE html>
-<!-- Panel admina (tylko rola ADMIN). US-ADM-01: przypisywanie, US-ADM-02: hub, US-ADM-03: cennik i strefy. -->
+<!--
+  Panel admina (tylko rola ADMIN). US-ADM-01: przypisywanie, US-ADM-02: hub, US-ADM-03: cennik i strefy,
+  US-KUR-03: zgłoszenia kurierów. Przejścia jako kafle (style w css/aplikacja.css).
+-->
 <html lang="pl" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmenty/uklad :: head('Panel admina')}"></head>
 <body class="bg-light">
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
-<main class="container">
-    <h1 class="h3">Panel admina</h1>
+<main class="container pb-5" style="max-width: 900px">
+    <h1 class="h3 mb-1">Panel admina</h1>
     <p class="text-muted">Zalogowany admin: <span th:text="${imie}">Ola</span>.</p>
-    <div class="d-flex flex-wrap gap-2 mb-3">
-        <a th:href="@{/admin/zlecenia}" class="btn btn-success btn-lg">Zlecenia do przypisania</a>
-        <!-- US-ADM-02 -->
-        <a th:href="@{/admin/hub}" class="btn btn-outline-success btn-lg">Hub: przeliczanie worków</a>
-        <!-- US-ADM-03 -->
-        <a th:href="@{/admin/cennik}" class="btn btn-outline-secondary btn-lg">Cennik</a>
-        <a th:href="@{/admin/strefy}" class="btn btn-outline-secondary btn-lg">Strefy</a>
-        <!-- US-KUR-03 -->
-        <a th:href="@{/admin/kurierzy}" class="btn btn-outline-secondary btn-lg">Kurierzy
-            <span th:if="${zgloszeniaKurierow > 0}" class="badge text-bg-warning" th:text="${zgloszeniaKurierow}">1</span></a>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <!-- US-ADM-01 -->
+            <a th:href="@{/admin/zlecenia}" class="kafel kafel-glowny">
+                <span class="kafel-ikona"><i class="bi bi-signpost-split"></i></span>
+                <span><span class="kafel-tytul">Zlecenia do przypisania</span>
+                      <span class="kafel-opis">Przydziel kurierów do odbiorów</span></span>
+                <i class="bi bi-chevron-right kafel-strzalka"></i>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <!-- US-ADM-02 -->
+            <a th:href="@{/admin/hub}" class="kafel">
+                <span class="kafel-ikona"><i class="bi bi-box-seam"></i></span>
+                <span><span class="kafel-tytul">Hub: przeliczanie worków</span>
+                      <span class="kafel-opis">Liczenie opakowań i rozliczenia</span></span>
+                <i class="bi bi-chevron-right kafel-strzalka"></i>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <!-- US-ADM-03 -->
+            <a th:href="@{/admin/cennik}" class="kafel">
+                <span class="kafel-ikona"><i class="bi bi-tag"></i></span>
+                <span><span class="kafel-tytul">Cennik</span>
+                      <span class="kafel-opis">Stawka prowizji</span></span>
+                <i class="bi bi-chevron-right kafel-strzalka"></i>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a th:href="@{/admin/strefy}" class="kafel">
+                <span class="kafel-ikona"><i class="bi bi-geo-alt"></i></span>
+                <span><span class="kafel-tytul">Strefy</span>
+                      <span class="kafel-opis">Obsługiwane dzielnice</span></span>
+                <i class="bi bi-chevron-right kafel-strzalka"></i>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <!-- US-KUR-03 KA4: licznik zgłoszeń -->
+            <a th:href="@{/admin/kurierzy}" class="kafel">
+                <span class="kafel-ikona"><i class="bi bi-people"></i></span>
+                <span><span class="kafel-tytul">Kurierzy
+                        <span th:if="${zgloszeniaKurierow > 0}" class="badge rounded-pill text-bg-warning" th:text="${zgloszeniaKurierow}">1</span></span>
+                      <span class="kafel-opis">Zgłoszenia i konta</span></span>
+                <i class="bi bi-chevron-right kafel-strzalka"></i>
+            </a>
+        </div>
     </div>
 </main>
 </body>

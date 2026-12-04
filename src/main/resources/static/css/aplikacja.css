@@ -1,0 +1,228 @@
+/*
+  Wspólny wygląd całej aplikacji: przyciski, menu, link „wstecz”, kafle na pulpitach, karty i pola.
+  Ładowany na każdej stronie (fragmenty/uklad.html, po Bootstrapie). Strona startowa ma dodatkowo start.css.
+  Kolory jak na stronie startowej: zieleń Bootstrapa #198754, ciemna #0f5132, miętowa #20c997.
+  Większość reguł nadpisuje zmienne Bootstrapa (--bs-...), więc klasy w szablonach zostają te same (btn-success itd.).
+*/
+:root {
+    --kz-zielen: #198754;
+    --kz-ciemna: #0f5132;
+    --kz-mieta: #20c997;
+    --kz-jasna: #e9f6ef;        /* tło ikon i podświetleń */
+    --kz-ramka: #e3ebe6;        /* delikatna ramka kart i kafli */
+    --kz-gradient: linear-gradient(135deg, #0f5132 0%, #198754 60%, #20a37a 100%);
+}
+
+/* Tło stron z formularzami: lekko zielonkawa szarość zamiast zwykłej szarej */
+.bg-light { background-color: #f3f6f4 !important; }
+
+/* ===== Przyciski ===== */
+.btn {
+    --bs-btn-border-radius: .75rem;
+    --bs-btn-font-weight: 600;
+    /* ikona i tekst obok siebie z równym odstępem, bez spacji w HTML */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease,
+                border-color .15s ease, color .15s ease;
+}
+.btn-sm { --bs-btn-border-radius: .6rem; }
+.btn-lg { --bs-btn-border-radius: .9rem; --bs-btn-padding-y: .75rem; --bs-btn-padding-x: 1.4rem; }
+/* lekkie „uniesienie” po najechaniu myszą */
+.btn:not(:disabled):not(.disabled):not(.btn-link):hover { transform: translateY(-1px); }
+.btn:not(:disabled):not(.disabled):active { transform: translateY(0); }
+
+/* Główny przycisk: zielony gradient z miękkim cieniem */
+.btn-success {
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-border-color: transparent;
+    background-image: linear-gradient(135deg, #198754 0%, #1fa36f 100%);
+    box-shadow: 0 .25rem .75rem rgba(25, 135, 84, .25);
+}
+.btn-success:hover { box-shadow: 0 .45rem 1.1rem rgba(25, 135, 84, .32); }
+.btn-success:disabled, .btn-success.disabled { box-shadow: none; background-image: none; }
+
+/* Przyciski obrysowane: białe tło, zielona (szara, czerwona) ramka, delikatne tło po najechaniu */
+.btn-outline-success {
+    --bs-btn-bg: #fff;
+    --bs-btn-color: #146c43;
+    --bs-btn-border-color: #b5dcc6;
+    --bs-btn-hover-bg: var(--kz-jasna);
+    --bs-btn-hover-color: var(--kz-ciemna);
+    --bs-btn-hover-border-color: var(--kz-zielen);
+    --bs-btn-active-bg: #d1e7dd;
+    --bs-btn-active-color: var(--kz-ciemna);
+    --bs-btn-active-border-color: var(--kz-zielen);
+}
+.btn-outline-secondary {
+    --bs-btn-bg: #fff;
+    --bs-btn-color: #343a40;
+    --bs-btn-border-color: #dee2e6;
+    --bs-btn-hover-bg: #f1f3f5;
+    --bs-btn-hover-color: #212529;
+    --bs-btn-hover-border-color: #adb5bd;
+    --bs-btn-active-bg: #e9ecef;
+    --bs-btn-active-color: #212529;
+    --bs-btn-active-border-color: #adb5bd;
+}
+.btn-outline-danger {
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #f1aeb5;
+    --bs-btn-hover-bg: #fbe9eb;
+    --bs-btn-hover-color: #b02a37;
+    --bs-btn-hover-border-color: #dc3545;
+    --bs-btn-active-bg: #f8d7da;
+    --bs-btn-active-color: #b02a37;
+}
+/* Przycisk-link (np. „Wróć do pulpitu”): bez podkreślenia, zielony */
+.btn-link {
+    --bs-btn-color: #146c43;
+    --bs-btn-hover-color: var(--kz-ciemna);
+    --bs-btn-active-color: var(--kz-ciemna);
+    text-decoration: none;
+}
+.btn-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== Górne menu ===== */
+.menu-kaucjarz {
+    background: linear-gradient(90deg, #0f5132 0%, #146c43 55%, #198754 100%);
+    box-shadow: 0 2px 14px rgba(15, 81, 50, .25);
+    padding-top: .6rem;
+    padding-bottom: .6rem;
+}
+.menu-kaucjarz .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+}
+.logo-znak {
+    width: 2.1rem; height: 2.1rem;
+    border-radius: .65rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .18);
+    font-size: 1.1rem;
+}
+.menu-kaucjarz .navbar-toggler { border-color: rgba(255, 255, 255, .3); border-radius: .65rem; }
+.menu-kaucjarz .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    color: rgba(255, 255, 255, .85);
+    font-weight: 500;
+    border-radius: 999px;
+    padding: .4rem .9rem !important;
+    transition: background-color .15s ease, color .15s ease;
+}
+.menu-kaucjarz .nav-link:hover,
+.menu-kaucjarz .nav-link:focus-visible { background: rgba(255, 255, 255, .14); color: #fff; }
+/* bieżąca strona: biała pigułka */
+.menu-kaucjarz .nav-link.active { background: #fff; color: var(--kz-ciemna) !important; font-weight: 600; }
+.menu-kaucjarz .nav-link .bi { opacity: .9; }
+/* adres e-mail zalogowanego jako „pigułka” */
+.menu-konto {
+    align-items: center;
+    gap: .4rem;
+    color: rgba(255, 255, 255, .85);
+    font-size: .875rem;
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .1);
+}
+.menu-kaucjarz .btn-outline-light { --bs-btn-border-color: rgba(255, 255, 255, .45); }
+/* na telefonie rozwinięte menu: linki jeden pod drugim, z odstępem od paska */
+@media (max-width: 767.98px) {
+    .menu-kaucjarz .navbar-nav { padding-top: .75rem; gap: .25rem; }
+    .menu-kaucjarz .nav-link { display: flex; }
+    .menu-kaucjarz .navbar-collapse .d-flex { padding-top: .5rem; }
+}
+
+/* ===== Link „wstecz” nad tytułem (fragment wstecz w uklad.html) ===== */
+.link-wstecz {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .85rem .3rem .65rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--kz-ramka);
+    color: #495057;
+    font-size: .875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.link-wstecz .bi { transition: transform .15s ease; }
+.link-wstecz:hover { background: var(--kz-jasna); border-color: var(--kz-zielen); color: var(--kz-ciemna); }
+.link-wstecz:hover .bi { transform: translateX(-3px); }
+
+/* ===== Kafle na pulpitach: ikona, tytuł, opis i strzałka; cały kafel jest linkiem ===== */
+.kafel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: 1rem 1.15rem;
+    background: #fff;
+    border: 1px solid var(--kz-ramka);
+    border-radius: 1rem;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.kafel:hover {
+    color: inherit;
+    border-color: var(--kz-zielen);
+    box-shadow: 0 .5rem 1.25rem rgba(15, 81, 50, .1);
+    transform: translateY(-2px);
+}
+.kafel-ikona {
+    flex: none;
+    width: 3rem; height: 3rem;
+    border-radius: .85rem;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--kz-jasna);
+    color: var(--kz-zielen);
+    font-size: 1.4rem;
+}
+.kafel-tytul { display: block; font-weight: 600; }
+.kafel-opis { display: block; font-size: .875rem; color: #6c757d; }
+.kafel-strzalka { margin-left: auto; color: #adb5bd; transition: transform .15s ease, color .15s ease; }
+.kafel:hover .kafel-strzalka { color: var(--kz-zielen); transform: translateX(3px); }
+/* wyróżniony kafel (najważniejsza akcja): zielony gradient */
+.kafel-glowny { background: var(--kz-gradient); border-color: transparent; color: #fff; }
+.kafel-glowny:hover { color: #fff; border-color: transparent; box-shadow: 0 .6rem 1.4rem rgba(15, 81, 50, .3); }
+.kafel-glowny .kafel-ikona { background: rgba(255, 255, 255, .18); color: #fff; }
+.kafel-glowny .kafel-opis { color: rgba(255, 255, 255, .8); }
+.kafel-glowny .kafel-strzalka, .kafel-glowny:hover .kafel-strzalka { color: #fff; }
+
+/* Karta salda na pulpicie klienta: jak nagłówek strony startowej */
+.karta-saldo {
+    background: var(--kz-gradient);
+    color: #fff;
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    box-shadow: 0 .75rem 2rem rgba(15, 81, 50, .2);
+}
+.karta-saldo .kwota { font-size: 2.75rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.karta-saldo .opis { color: rgba(255, 255, 255, .8); font-size: .875rem; }
+
+/* ===== Karty, listy i pola: bardziej zaokrąglone, z jaśniejszą ramką ===== */
+.card { --bs-card-border-radius: 1rem; --bs-card-inner-border-radius: calc(1rem - 1px); --bs-card-border-color: var(--kz-ramka); }
+.list-group { --bs-list-group-border-radius: 1rem; --bs-list-group-border-color: var(--kz-ramka); }
+.alert { --bs-alert-border-radius: .85rem; }
+.form-control, .form-select { border-radius: .65rem; }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: #75b798;
+    box-shadow: 0 0 0 .25rem rgba(25, 135, 84, .15);
+}
+.form-check-input:checked { background-color: var(--kz-zielen); border-color: var(--kz-zielen); }
+/* zwykłe linki w treści: zielone zamiast niebieskich */
+main a:not(.btn):not(.kafel):not(.link-wstecz):not(.list-group-item) { color: #146c43; }
+/* odstęp pod linkiem „wstecz”, zanim zacznie się tytuł */
+.link-wstecz { margin-bottom: .5rem; }

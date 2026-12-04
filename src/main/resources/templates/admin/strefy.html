@@ -9,7 +9,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 760px">
-    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin}, 'Panel admina')}"></a>
     <h1 class="h3 mt-2">Strefy obsługi</h1>
 
     <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
@@ -25,10 +25,10 @@
                 <div class="small text-muted" th:text="${#strings.listJoin(s.kodyPosortowane, ', ')}">80-233, 80-234</div>
             </div>
             <form th:if="${s.aktywna}" th:action="@{/admin/strefy/{id}/wylacz(id=${s.id})}" method="post">
-                <button type="submit" class="btn btn-outline-danger btn-sm">Wyłącz</button>
+                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-pause-circle"></i>Wyłącz</button>
             </form>
             <form th:unless="${s.aktywna}" th:action="@{/admin/strefy/{id}/wlacz(id=${s.id})}" method="post">
-                <button type="submit" class="btn btn-outline-success btn-sm">Włącz</button>
+                <button type="submit" class="btn btn-outline-success btn-sm"><i class="bi bi-play-circle"></i>Włącz</button>
             </form>
         </div>
         <div th:if="${#lists.isEmpty(strefy)}" class="list-group-item text-muted">Brak stref.</div>
@@ -40,7 +40,7 @@
         <input type="text" id="nazwa" name="nazwa" th:value="${nazwa}" class="form-control" maxlength="80">
         <label for="kody" class="form-label mt-2">Kody pocztowe w formacie NN-NNN, oddzielone przecinkiem lub spacją</label>
         <textarea id="kody" name="kody" rows="2" class="form-control" th:text="${kody}" placeholder="80-001, 80-002"></textarea>
-        <button type="submit" class="btn btn-success mt-3">Dodaj strefę</button>
+        <button type="submit" class="btn btn-success mt-3"><i class="bi bi-plus-lg"></i>Dodaj strefę</button>
     </form>
 </main>
 </body>

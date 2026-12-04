@@ -12,7 +12,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 720px" th:object="${zlecenie}">
-    <a th:href="@{/klient/zlecenia}" class="small">&larr; Moje zlecenia</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/klient/zlecenia}, 'Moje zlecenia')}"></a>
     <div class="d-flex justify-content-between align-items-center my-2">
         <h1 class="h3 m-0" th:text="*{numer}">ZL-000001</h1>
         <span th:replace="~{fragmenty/uklad :: status(${zlecenie.status})}"></span>

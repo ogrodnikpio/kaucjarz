@@ -9,7 +9,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 800px">
-    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin}, 'Panel admina')}"></a>
     <h1 class="h3 mt-2">Hub: przeliczanie worków</h1>
 
     <form th:action="@{/admin/hub}" method="get" class="card card-body shadow-sm mb-4">
@@ -17,7 +17,7 @@
         <div class="input-group">
             <input type="text" id="kod" name="kod" th:value="${kod}" class="form-control text-uppercase"
                    th:classappend="${blad} ? 'is-invalid'" placeholder="KW-000123" maxlength="9" autofocus>
-            <button type="submit" class="btn btn-success">Szukaj</button>
+            <button type="submit" class="btn btn-success"><i class="bi bi-search"></i>Szukaj</button>
         </div>
         <div th:if="${blad}" class="text-danger small mt-1" th:text="${blad}">Nie ma worka</div>
     </form>

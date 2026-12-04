@@ -13,6 +13,7 @@ import pl.kaucjarz.rozliczenie.PunktZwrotuService;
 import pl.kaucjarz.rozliczenie.RozliczeniaKurierowService;
 import pl.kaucjarz.rozliczenie.SaldoService;
 import pl.kaucjarz.zlecenie.KursyKurieraService;
+import pl.kaucjarz.zlecenie.WolneZleceniaService;
 
 /**
  * Strony startowe trzech paneli (US-B2C-01 KA1, KA5).
@@ -26,9 +27,12 @@ public class PanelController {
     private final SaldoService saldo;
     private final PunktZwrotuService punkt;
     private final RozliczeniaKurierowService rozliczeniaKurierow;
+    private final WolneZleceniaService wolne;
 
     public PanelController(KontoRepository konta, KursyKurieraService kursy, SaldoService saldo,
-                           PunktZwrotuService punkt, RozliczeniaKurierowService rozliczeniaKurierow) {
+                           PunktZwrotuService punkt, RozliczeniaKurierowService rozliczeniaKurierow,
+                           WolneZleceniaService wolne) {
+        this.wolne = wolne;
         this.konta = konta;
         this.kursy = kursy;
         this.saldo = saldo;
@@ -60,6 +64,8 @@ public class PanelController {
         // US-KUR-04 KA3, KA6: paragony do rozliczenia i kwota do oddania firmie
         model.addAttribute("doRozliczenia", punkt.doRozliczenia(principal.getName()));
         model.addAttribute("saldoKurieraGroszy", rozliczeniaKurierow.saldoGroszy(principal.getName()));
+        // US-KUR-05: licznik wolnych zleceń na kaflu
+        model.addAttribute("liczbaWolnych", wolne.wolne(WolneZleceniaService.Filtr.BRAK).size());
         return "kurier/panel";
     }
 

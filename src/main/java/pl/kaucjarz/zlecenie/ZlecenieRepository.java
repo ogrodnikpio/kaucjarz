@@ -3,8 +3,11 @@ package pl.kaucjarz.zlecenie;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -63,4 +66,41 @@ public interface ZlecenieRepository extends JpaRepository<Zlecenie, Long> {
             """)
     List<Zlecenie> dlaAdmina(@Param("statusy") java.util.Collection<StatusZlecenia> statusy,
                              @Param("dzien") java.time.LocalDate dzien);
+
+    /**
+     * Zlecenie zablokowane do zmiany do końca transakcji (SELECT ... FOR UPDATE), US-KUR-05 KA4.
+     * Druga osoba, która bierze to samo zlecenie, czeka, aż pierwsza skończy, i widzi już nowy status.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select z from Zlecenie z where z.id = :id")
+    Optional<Zlecenie> zablokujDoZmiany(@Param("id") Long id);
+
+    /**
+     * Wolne zlecenia od podanego dnia (US-KUR-05 KA1, KA2): ZAMOWIONE bez kuriera, z opcjonalnymi filtrami.
+     * Zlecenia z dzisiejszym, już zakończonym oknem odrzuca WolneZleceniaService.
+     */
+    @Query("""
+            select z from Zlecenie z
+              join fetch z.strefa
+            where z.status = pl.kaucjarz.zlecenie.StatusZlecenia.ZAMOWIONE
+              and z.kurier is null
+              and z.dataOdbioru >= :odDnia
+              and (:dzien is null or z.dataOdbioru = :dzien)
+              and (:strefaId is null or z.strefa.id = :strefaId)
+              and (:okno is null or z.okno = :okno)
+            order by z.dataOdbioru, z.okno, z.id
+            """)
+    List<Zlecenie> wolne(@Param("odDnia") java.time.LocalDate odDnia, @Param("dzien") java.time.LocalDate dzien,
+                         @Param("strefaId") Long strefaId, @Param("okno") OknoOdbioru okno);
+
+    /** US-KUR-05 KA6: moje przypisane zlecenia po podanym dniu (dzisiejsze są w „Moje kursy”). */
+    @Query("""
+            select z from Zlecenie z
+              join fetch z.klient
+            where z.kurier.email = :email
+              and z.status = pl.kaucjarz.zlecenie.StatusZlecenia.PRZYPISANE
+              and z.dataOdbioru > :poDniu
+            order by z.dataOdbioru, z.okno, z.id
+            """)
+    List<Zlecenie> nadchodzaceKuriera(@Param("email") String email, @Param("poDniu") java.time.LocalDate poDniu);
 }

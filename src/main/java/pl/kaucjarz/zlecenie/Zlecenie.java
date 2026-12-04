@@ -78,7 +78,7 @@ public class Zlecenie {
     @Column(name = "zamowiono_at", nullable = false)
     private Instant zamowionoAt;
 
-    /** Kurier, który ma odebrać worki (US-ADM-01). Pusty, dopóki admin nie przypisze. */
+    /** Kurier, który ma odebrać worki (US-ADM-01, US-KUR-05). Pusty, dopóki admin nie przypisze albo kurier nie weźmie. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "kurier_id")
     private Konto kurier;
@@ -156,6 +156,23 @@ public class Zlecenie {
         }
     }
 
+    /**
+     * US-KUR-05 KA7: kurier rezygnuje, PRZYPISANE -> ZAMOWIONE bez kuriera (zlecenie wraca na listę wolnych).
+     * Termin (20:00 dnia przed odbiorem) sprawdza WolneZleceniaService.
+     */
+    void zwolnijKuriera(Instant teraz) {
+        if (status != StatusZlecenia.PRZYPISANE) {
+            throw new IllegalStateException("Zrezygnować można tylko ze zlecenia PRZYPISANE, a jest " + status);
+        }
+        this.kurier = null;
+        zmienStatus(StatusZlecenia.ZAMOWIONE, teraz);
+    }
+
+    /** Czy zlecenie czeka na kuriera (US-KUR-05 KA1). */
+    public boolean isWolne() {
+        return status == StatusZlecenia.ZAMOWIONE && kurier == null;
+    }
+
     /** US-ADM-01 KA4: NIEODEBRANE -> PRZYPISANE z nowym terminem; powód nieodebrania zostaje w historii. */
     void przypiszPonownie(Konto kurier, LocalDate nowaData, OknoOdbioru noweOkno, Instant teraz) {
         if (status != StatusZlecenia.NIEODEBRANE) {
@@ -230,7 +247,9 @@ public class Zlecenie {
         Optional<Instant> zHistorii = historia.stream().filter(z -> z.getStatus() == s)
                 .map(ZmianaStatusu::getKiedy).reduce((a, b) -> b);
         // zlecenia złożone przed dodaniem historii (krok 2) mają tylko datę zamówienia
-        if (zHistorii.isEmpty() && s == StatusZlecenia.ZAMOWIONE) {
+        // ZAMOWIONE to zawsze chwila zamówienia; po rezygnacji kuriera (US-KUR-05 KA7) status wraca
+        // do ZAMOWIONE, ale klient dalej widzi pierwotną datę zamówienia. Dotyczy też zleceń sprzed historii (krok 2).
+        if (s == StatusZlecenia.ZAMOWIONE) {
             return Optional.of(zamowionoAt);
         }
         return zHistorii;

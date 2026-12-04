@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!--
+  US-KUR-05: „Wolne zlecenia” (tylko rola KURIER).
+  Góra: moje zlecenia na kolejne dni z przyciskiem „Rezygnuję” (KA6, KA7).
+  Dół: wszystkie wolne zlecenia z filtrami (KA1, KA2) i przyciskiem „Biorę” (KA3).
+  Przed wzięciem kurier nie widzi ulicy, uwag ani imienia klienta (KA1, RODO).
+-->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Wolne zlecenia')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/kurier}, 'Moje kursy')}"></a>
+    <h1 class="h3 mt-2">Wolne zlecenia</h1>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
+    <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>
+
+    <!-- KA6, KA7 -->
+    <th:block th:unless="${#lists.isEmpty(moje)}">
+    <h2 class="h5">Moje kursy na kolejne dni</h2>
+    <div th:each="z : ${moje}" class="card mb-2 shadow-sm border-primary">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="fw-bold">
+                    <span th:text="${#temporals.format(z.dataOdbioru, 'EEEE, d MMMM')}">piątek, 4 grudnia</span> ·
+                    <span th:text="${z.okno.etykieta}">8:00–10:00</span>
+                </span>
+                <span class="small text-muted text-nowrap" th:text="${z.numer}">ZL-000001</span>
+            </div>
+            <div class="fw-semibold">
+                <span th:text="${z.ulica}">Grunwaldzka 10/4</span>,
+                <span th:text="${z.kodPocztowy}">80-233</span> <span th:text="${z.miasto}">Gdańsk</span>
+            </div>
+            <div class="small text-muted">
+                klient: <span th:text="${z.klient.imie}">Anna</span> ·
+                worki: <strong th:text="${z.liczbaWorkow}">2</strong>
+            </div>
+            <form th:if="${@wolneZleceniaService.moznaZrezygnowac(z)}"
+                  th:action="@{/kurier/zlecenia/{id}/rezygnuj(id=${z.id})}" method="post" class="mt-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-x-circle"></i>Rezygnuję</button>
+                <div class="small text-muted mt-1">Możesz zrezygnować do
+                    <span th:text="${#temporals.format(@wolneZleceniaService.terminRezygnacji(z), 'd MMMM, HH:mm')}">3 grudnia, 20:00</span>.</div>
+            </form>
+            <div th:unless="${@wolneZleceniaService.moznaZrezygnowac(z)}" class="small text-muted mt-1">
+                Termin rezygnacji minął. Jeśli nie dasz rady, wybierz na miejscu „Nie udało się odebrać”.
+            </div>
+        </div>
+    </div>
+    <h2 class="h5 mt-4">Do wzięcia</h2>
+    </th:block>
+
+    <!-- KA2: filtry; pusta wartość = wszystkie -->
+    <form th:action="@{/kurier/wolne}" method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-6 col-sm-4">
+            <label for="dzien" class="form-label small mb-0">Dzień</label>
+            <select id="dzien" name="dzien" class="form-select form-select-sm">
+                <option value="">Wszystkie dni</option>
+                <option th:each="d : ${dni}" th:value="${d}" th:selected="${d == filtr.dzien}"
+                        th:text="${#temporals.format(d, 'EEE d.MM')}">pt 4.12</option>
+            </select>
+        </div>
+        <div class="col-6 col-sm-4">
+            <label for="strefaId" class="form-label small mb-0">Strefa</label>
+            <select id="strefaId" name="strefaId" class="form-select form-select-sm">
+                <option value="">Wszystkie strefy</option>
+                <option th:each="s : ${strefy}" th:value="${s.id}" th:selected="${s.id == filtr.strefaId}"
+                        th:text="${s.nazwa}">Gdańsk Wrzeszcz</option>
+            </select>
+        </div>
+        <div class="col-6 col-sm-4">
+            <label for="okno" class="form-label small mb-0">Okno</label>
+            <select id="okno" name="okno" class="form-select form-select-sm">
+                <option value="">Wszystkie okna</option>
+                <option th:each="o : ${okna}" th:value="${o}" th:selected="${o == filtr.okno}"
+                        th:text="${o.etykieta}">8:00–10:00</option>
+            </select>
+        </div>
+        <div class="col-6 col-sm-12 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-funnel"></i>Filtruj</button>
+            <a th:if="${filtrUstawiony}" th:href="@{/kurier/wolne}" class="btn btn-sm btn-link">Wyczyść</a>
+        </div>
+    </form>
+
+    <p class="small text-muted mb-2">Wolnych zleceń: <span class="badge text-bg-secondary" th:text="${#lists.size(wolne)}">3</span>
+        · pełny adres zobaczysz po wzięciu zlecenia</p>
+    <div th:if="${#lists.isEmpty(wolne)}" class="alert alert-secondary">Brak wolnych zleceń</div>
+
+    <!-- KA1, KA3 -->
+    <div th:each="z : ${wolne}" class="card mb-2 shadow-sm">
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="fw-bold">
+                    <span th:text="${#temporals.format(z.dataOdbioru, 'EEEE, d MMMM')}">piątek, 4 grudnia</span> ·
+                    <span th:text="${z.okno.etykieta}">8:00–10:00</span>
+                </span>
+                <span class="small text-muted text-nowrap" th:text="${z.numer}">ZL-000001</span>
+            </div>
+            <div class="fw-semibold">
+                <span th:text="${z.strefa.nazwa}">Gdańsk Wrzeszcz</span> ·
+                <span th:text="${z.kodPocztowy}">80-233</span> <span th:text="${z.miasto}">Gdańsk</span>
+            </div>
+            <div class="small text-muted">
+                worki: <strong th:text="${z.liczbaWorkow}">2</strong>
+                <th:block th:if="${z.szacowanaLiczbaOpakowan}">
+                    · ok. <span th:text="${z.szacowanaLiczbaOpakowan}">100</span> opakowań</th:block>
+            </div>
+            <form th:action="@{/kurier/wolne/{id}/wez(id=${z.id})}" method="post" class="mt-2">
+                <!-- po zapisie wracamy na listę z tymi samymi filtrami -->
+                <input type="hidden" name="dzien" th:value="${filtr.dzien}">
+                <input type="hidden" name="strefaId" th:value="${filtr.strefaId}">
+                <input type="hidden" name="okno" th:value="${filtr.okno}">
+                <button type="submit" class="btn btn-success btn-sm w-100"><i class="bi bi-hand-thumbs-up"></i>Biorę</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -35,10 +35,12 @@ public class PrzypisywanieService {
      */
     @Transactional
     public Zlecenie przypisz(Long zlecenieId, Long kurierId, LocalDate nowaData, OknoOdbioru noweOkno) {
-        Zlecenie z = zlecenia.findById(zlecenieId)
+        // ta sama blokada co przy braniu zlecenia przez kuriera (US-KUR-05 KA4): wygrywa pierwszy zapis
+        Zlecenie z = zlecenia.zablokujDoZmiany(zlecenieId == null ? -1L : zlecenieId)
                 .orElseThrow(() -> new IllegalArgumentException("Nie ma takiego zlecenia"));
         Konto kurier = konta.findById(kurierId == null ? -1L : kurierId)
                 .filter(k -> k.getRola() == Rola.KURIER)
+                .filter(Konto::isAktywne)   // US-KUR-03 KA5, US-KUR-05 KA5
                 .orElseThrow(() -> new IllegalArgumentException("Wybierz kuriera z listy"));
         Instant teraz = Instant.now(clock);
 

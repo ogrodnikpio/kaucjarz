@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- US-B2B-01: formularz „Załóż konto firmowe” (dane logowania + dane firmy do faktury) -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Konto firmowe')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container pb-5" style="max-width: 520px">
+    <span class="badge text-bg-success mb-2">Dla firm · B2B</span>
+    <h1 class="h3 mb-1">Załóż konto firmowe</h1>
+    <p class="text-muted small mb-3">Zamawiaj odbiory opakowań spod biura lub lokalu i trzymaj dane do faktury w jednym miejscu.</p>
+
+    <form th:action="@{/rejestracja-firmy}" th:object="${formularz}" method="post" novalidate
+          class="card card-body shadow-sm">
+
+        <div class="mb-3">
+            <label for="email" class="form-label">E-mail firmowy</label>
+            <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="email">
+            <div class="invalid-feedback" th:errors="*{email}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="haslo" class="form-label">Hasło <span class="text-muted small">(min. 8 znaków)</span></label>
+            <input type="password" th:field="*{haslo}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="new-password">
+            <div class="invalid-feedback" th:errors="*{haslo}">błąd</div>
+            <div class="text-danger small" th:if="${#fields.hasErrors('hasloMiesciSieWBcrypt')}"
+                 th:errors="*{hasloMiesciSieWBcrypt}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="imie" class="form-label">Imię osoby kontaktowej</label>
+            <input type="text" th:field="*{imie}" class="form-control" th:errorclass="is-invalid"
+                   autocomplete="given-name">
+            <div class="invalid-feedback" th:errors="*{imie}">błąd</div>
+        </div>
+
+        <hr class="my-2">
+        <div class="small fw-semibold text-muted mb-2">Dane firmy do faktury</div>
+
+        <div class="mb-3">
+            <label for="nazwaFirmy" class="form-label">Nazwa firmy</label>
+            <input type="text" th:field="*{nazwaFirmy}" class="form-control" th:errorclass="is-invalid"
+                   placeholder="np. Kawiarnia Fala Sp. z o.o.">
+            <div class="invalid-feedback" th:errors="*{nazwaFirmy}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="nip" class="form-label">NIP <span class="text-muted small">(10 cyfr)</span></label>
+            <input type="text" th:field="*{nip}" class="form-control"
+                   th:classappend="${#fields.hasErrors('nip') or #fields.hasErrors('nipPoprawny')} ? 'is-invalid'"
+                   placeholder="np. 583-000-11-22" inputmode="numeric">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('nip')}" th:errors="*{nip}">błąd</div>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('nipPoprawny')}" th:errors="*{nipPoprawny}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="adresFaktury" class="form-label">Adres do faktury</label>
+            <input type="text" th:field="*{adresFaktury}" class="form-control" th:errorclass="is-invalid"
+                   placeholder="np. ul. Grunwaldzka 100, 80-244 Gdańsk">
+            <div class="invalid-feedback" th:errors="*{adresFaktury}">błąd</div>
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" th:field="*{zgodaPolityka}" class="form-check-input"
+                   th:errorclass="is-invalid">
+            <label class="form-check-label" th:for="${#ids.prev('zgodaPolityka')}">
+                Akceptuję <a th:href="@{/polityka-prywatnosci}" target="_blank">politykę prywatności</a>
+                <span class="text-danger">*</span>
+            </label>
+            <div class="invalid-feedback" th:errors="*{zgodaPolityka}">błąd</div>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100"><i class="bi bi-building-add"></i>Załóż konto firmowe</button>
+    </form>
+
+    <p class="mt-3 text-center small text-muted">
+        Konto prywatne? <a th:href="@{/rejestracja}">Załóż konto klienta</a> ·
+        Masz już konto? <a th:href="@{/logowanie}">Zaloguj się</a>
+    </p>
+</main>
+</body>
+</html>

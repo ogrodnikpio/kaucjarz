@@ -72,6 +72,19 @@ public class Konto {
     @Column(name = "adres_uwagi", length = 300)
     private String adresUwagi;
 
+    /*
+     * US-B2B-01: dane firmowe do faktury. Puste = zwykły klient indywidualny (B2C).
+     * NIP przechowujemy jako same 10 cyfr (bez kresek i spacji).
+     */
+    @Column(name = "nazwa_firmy", length = 120)
+    private String nazwaFirmy;
+
+    @Column(name = "nip", length = 10)
+    private String nip;
+
+    @Column(name = "adres_faktury", length = 200)
+    private String adresFaktury;
+
     protected Konto() {
         // wymagany przez JPA
     }
@@ -91,6 +104,34 @@ public class Konto {
         k.status = StatusKonta.OCZEKUJE;
         k.strefaKuriera = strefa;
         return k;
+    }
+
+    /** US-B2B-01: konto firmowe (rola KLIENT + dane do faktury). Aktywne od razu. */
+    public static Konto firmowe(String email, String hasloHash, String imie,
+                                String nazwaFirmy, String nip, String adresFaktury, Instant teraz) {
+        Konto k = new Konto(email, hasloHash, imie, Rola.KLIENT, teraz);
+        k.zapiszDaneFirmy(nazwaFirmy, nip, adresFaktury);
+        return k;
+    }
+
+    /** US-B2B-01: zapisuje lub aktualizuje dane firmy do faktury. */
+    public void zapiszDaneFirmy(String nazwaFirmy, String nip, String adresFaktury) {
+        this.nazwaFirmy = nazwaFirmy;
+        this.nip = nip;
+        this.adresFaktury = adresFaktury;
+    }
+
+    public boolean isFirmowe() { return nazwaFirmy != null && !nazwaFirmy.isBlank(); }
+    public String getNazwaFirmy() { return nazwaFirmy; }
+    public String getNip() { return nip; }
+    public String getAdresFaktury() { return adresFaktury; }
+
+    /** Formatuje 10 cyfr NIP jako 583-000-11-22 dla czytelności na ekranie. */
+    public String getNipSformatowany() {
+        if (nip == null || nip.length() != 10) {
+            return nip;
+        }
+        return nip.substring(0, 3) + "-" + nip.substring(3, 6) + "-" + nip.substring(6, 8) + "-" + nip.substring(8);
     }
 
     public boolean isAktywne() { return status == null || status == StatusKonta.AKTYWNE; }

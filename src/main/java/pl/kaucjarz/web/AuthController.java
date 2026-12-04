@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import pl.kaucjarz.konto.EmailZajetyException;
 import pl.kaucjarz.konto.FormularzRejestracji;
+import pl.kaucjarz.konto.FormularzRejestracjiFirmy;
 import pl.kaucjarz.konto.FormularzZgloszeniaKuriera;
 import pl.kaucjarz.strefa.StrefaService;
 import pl.kaucjarz.konto.RejestracjaService;
@@ -53,6 +54,31 @@ public class AuthController {
             return "rejestracja";
         }
         // KA1: od razu logujemy nowego klienta i pokazujemy pulpit
+        request.login(RejestracjaService.normalizujEmail(formularz.getEmail()), formularz.getHaslo());
+        return "redirect:/klient";
+    }
+
+    // ---------- US-B2B-01: rejestracja konta firmowego ----------
+
+    @GetMapping("/rejestracja-firmy")
+    public String formularzRejestracjiFirmy(Model model) {
+        model.addAttribute("formularz", new FormularzRejestracjiFirmy());
+        return "rejestracja-firmy";
+    }
+
+    @PostMapping("/rejestracja-firmy")
+    public String zarejestrujFirme(@Valid @ModelAttribute("formularz") FormularzRejestracjiFirmy formularz,
+                                   BindingResult bledy,
+                                   HttpServletRequest request) throws ServletException {
+        if (bledy.hasErrors()) {
+            return "rejestracja-firmy";
+        }
+        try {
+            rejestracja.zarejestrujFirme(formularz);
+        } catch (EmailZajetyException e) {
+            bledy.rejectValue("email", "zajety", "Konto z tym adresem już istnieje");
+            return "rejestracja-firmy";
+        }
         request.login(RejestracjaService.normalizujEmail(formularz.getEmail()), formularz.getHaslo());
         return "redirect:/klient";
     }

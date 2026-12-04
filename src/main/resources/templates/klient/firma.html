@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- US-B2B-01: podgląd i edycja danych firmy do faktury w panelu klienta -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Dane firmy i faktury')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container pb-5" style="max-width: 600px">
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/klient}, 'Pulpit')}"></a>
+
+    <div class="d-flex align-items-center gap-2 mt-2 mb-1">
+        <h1 class="h3 m-0">Dane firmy i faktury</h1>
+        <span th:if="${konto.firmowe}" class="badge text-bg-success">B2B</span>
+    </div>
+    <p class="text-muted small mb-3" th:if="${konto.firmowe}">
+        Te dane wykorzystujemy przy rozliczeniach firmowych. Możesz je w każdej chwili zaktualizować.
+    </p>
+    <p class="text-muted small mb-3" th:unless="${konto.firmowe}">
+        Prowadzisz firmę lub biuro? Dodaj dane do faktury, aby korzystać z konta jako klient firmowy (B2B).
+    </p>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">
+        Dane firmy do faktury zostały zapisane.
+    </div>
+
+    <form th:action="@{/klient/firma}" th:object="${formularz}" method="post" novalidate
+          class="card card-body shadow-sm">
+
+        <div class="mb-3">
+            <label for="nazwaFirmy" class="form-label">Nazwa firmy</label>
+            <input type="text" th:field="*{nazwaFirmy}" class="form-control" th:errorclass="is-invalid"
+                   placeholder="np. Kawiarnia Fala Sp. z o.o.">
+            <div class="invalid-feedback" th:errors="*{nazwaFirmy}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="nip" class="form-label">NIP <span class="text-muted small">(10 cyfr)</span></label>
+            <input type="text" th:field="*{nip}" class="form-control"
+                   th:classappend="${#fields.hasErrors('nip') or #fields.hasErrors('nipPoprawny')} ? 'is-invalid'"
+                   placeholder="np. 583-000-11-22" inputmode="numeric">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('nip')}" th:errors="*{nip}">błąd</div>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('nipPoprawny')}" th:errors="*{nipPoprawny}">błąd</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="adresFaktury" class="form-label">Adres do faktury</label>
+            <input type="text" th:field="*{adresFaktury}" class="form-control" th:errorclass="is-invalid"
+                   placeholder="np. ul. Grunwaldzka 100, 80-244 Gdańsk">
+            <div class="invalid-feedback" th:errors="*{adresFaktury}">błąd</div>
+        </div>
+
+        <button type="submit" class="btn btn-success"><i class="bi bi-check2"></i>Zapisz dane firmy</button>
+    </form>
+</main>
+</body>
+</html>

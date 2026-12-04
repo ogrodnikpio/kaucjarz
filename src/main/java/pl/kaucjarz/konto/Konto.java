@@ -121,6 +121,16 @@ public class Konto {
         this.adresFaktury = adresFaktury;
     }
 
+    /** Zmiana imienia w ekranie profilu (/profil). */
+    public void zmienImie(String noweImie) {
+        this.imie = noweImie;
+    }
+
+    /** Zmiana hasła w ekranie profilu (/profil) — zawsze zapisujemy wyłącznie hash BCrypt. */
+    public void zmienHasloHash(String nowyHash) {
+        this.hasloHash = nowyHash;
+    }
+
     public boolean isFirmowe() { return nazwaFirmy != null && !nazwaFirmy.isBlank(); }
     public String getNazwaFirmy() { return nazwaFirmy; }
     public String getNip() { return nip; }

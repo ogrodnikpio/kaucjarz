@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Ekran profilu użytkownika: edycja imienia oraz zmiana hasła (/profil) -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Mój profil')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container pb-5" style="max-width: 600px">
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/}, 'Pulpit')}"></a>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mb-1">
+        <h1 class="h3 m-0">Mój profil</h1>
+        <span class="badge text-bg-secondary" th:text="${konto.rola}">KLIENT</span>
+        <span th:if="${konto.firmowe}" class="badge text-bg-success">B2B</span>
+    </div>
+    <p class="text-muted small mb-3">
+        Konto utworzone:
+        <span th:text="${#temporals.format(konto.utworzonoLokalnie, 'd MMMM yyyy')}">4 grudnia 2026</span>
+    </p>
+
+    <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">Zapisano.</div>
+
+    <!-- Karta 1: Dane podstawowe -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 mb-3"><i class="bi bi-person me-2 text-success"></i>Dane konta</h2>
+            <form th:action="@{/profil/dane}" th:object="${formularzProfilu}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label">E-mail</label>
+                    <input type="email" class="form-control" th:value="${konto.email}" disabled readonly>
+                    <div class="form-text">Adres e-mail służy do logowania i nie można go zmienić.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="imie" class="form-label">Imię</label>
+                    <input type="text" th:field="*{imie}" class="form-control" th:errorclass="is-invalid"
+                           autocomplete="given-name">
+                    <div class="invalid-feedback" th:errors="*{imie}">błąd</div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check2"></i>Zapisz imię</button>
+                    <a th:if="${konto.rola.name() == 'KLIENT'}" th:href="@{/klient/firma}" class="small text-success">
+                        Dane firmy i faktury (B2B) →
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Karta 2: Zmiana hasła -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 mb-3"><i class="bi bi-shield-lock me-2 text-success"></i>Zmiana hasła</h2>
+            <form th:action="@{/profil/haslo}" th:object="${formularzHasla}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="obecneHaslo" class="form-label">Obecne hasło</label>
+                    <input type="password" th:field="*{obecneHaslo}" class="form-control" th:errorclass="is-invalid"
+                           autocomplete="current-password">
+                    <div class="invalid-feedback" th:errors="*{obecneHaslo}">błąd</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="noweHaslo" class="form-label">Nowe hasło <span class="text-muted small">(min. 8 znaków)</span></label>
+                    <input type="password" th:field="*{noweHaslo}" class="form-control"
+                           th:classappend="${#fields.hasErrors('noweHaslo') or #fields.hasErrors('noweHasloMiesciSieWBcrypt')} ? 'is-invalid'"
+                           autocomplete="new-password">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('noweHaslo')}" th:errors="*{noweHaslo}">błąd</div>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('noweHasloMiesciSieWBcrypt')}"
+                         th:errors="*{noweHasloMiesciSieWBcrypt}">błąd</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="powtorzHaslo" class="form-label">Powtórz nowe hasło</label>
+                    <input type="password" th:field="*{powtorzHaslo}" class="form-control"
+                           th:classappend="${#fields.hasErrors('powtorzHaslo') or #fields.hasErrors('haslaZgodne')} ? 'is-invalid'"
+                           autocomplete="new-password">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('powtorzHaslo')}" th:errors="*{powtorzHaslo}">błąd</div>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('haslaZgodne')}" th:errors="*{haslaZgodne}">błąd</div>
+                </div>
+
+                <button type="submit" class="btn btn-outline-success"><i class="bi bi-key"></i>Zmień hasło</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

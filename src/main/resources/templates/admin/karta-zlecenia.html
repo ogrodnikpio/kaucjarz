@@ -29,7 +29,7 @@
             <div class="col-12 col-sm">
                 <select name="kurierId" class="form-select form-select-sm" required aria-label="Kurier">
                     <option value="">wybierz kuriera</option>
-                    <option th:each="k : ${kurierzy}" th:value="${k.id}" th:text="${k.imie}"
+                    <option th:each="k : ${kurierzy}" th:value="${k.id}" th:text="${k.opisKuriera}"
                             th:selected="${z.kurier != null and z.kurier.id == k.id}">Marek</option>
                 </select>
             </div>

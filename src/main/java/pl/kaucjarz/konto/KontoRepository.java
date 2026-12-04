@@ -21,4 +21,7 @@ public interface KontoRepository extends JpaRepository<Konto, Long> {
 
     /** Zgłoszenia kurierów czekające na decyzję admina, od najstarszych (US-KUR-03 KA4). */
     java.util.List<Konto> findByRolaAndStatusOrderByUtworzonoAt(Rola rola, StatusKonta status);
+
+    /** US-KUR-03 KA7: konta z dzielnicą zapisaną jeszcze w starej kolumnie (do przeniesienia). */
+    java.util.List<Konto> findByStrefaKurieraStaraIsNotNull();
 }

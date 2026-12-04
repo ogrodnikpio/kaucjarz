@@ -97,9 +97,9 @@ public class AuthController {
                                BindingResult bledy, Model model) {
         List<String> aktywne = strefy.nazwyAktywnychStref();
         model.addAttribute("strefy", aktywne);
-        // KA1: dzielnica tylko z listy (ręcznie zmieniony formularz nie przejdzie)
-        if (!bledy.hasFieldErrors("strefa") && !aktywne.contains(formularz.getStrefa())) {
-            bledy.rejectValue("strefa", "lista", "Wybierz dzielnicę z listy");
+        // KA1, KA2: wszystkie dzielnice tylko z listy aktywnych (ręcznie zmieniony formularz nie przejdzie)
+        if (!bledy.hasFieldErrors("strefy") && !aktywne.containsAll(formularz.getStrefy())) {
+            bledy.rejectValue("strefy", "lista", "Wybierz dzielnice z listy");
         }
         if (bledy.hasErrors()) {
             return "zostan-kurierem";   // KA2

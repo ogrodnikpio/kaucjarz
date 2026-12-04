@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  US-KUR-03: formularz „Zostań kurierem” (KA1, KA2). Pola jak w rejestracji klienta (rejestracja.html) plus dzielnica.
+  US-KUR-03: formularz „Zostań kurierem” (KA1, KA2). Pola jak w rejestracji klienta (rejestracja.html) plus jedna lub kilka dzielnic.
   Po wysłaniu konto czeka na akceptację admina (Z-7), więc NIE logujemy kandydata od razu.
 -->
 <html lang="pl" xmlns:th="http://www.thymeleaf.org">
@@ -46,15 +46,20 @@
             <div class="invalid-feedback" th:errors="*{imie}">błąd</div>
         </div>
 
-        <!-- KA1: dzielnica z listy aktywnych stref -->
-        <div class="mb-3">
-            <label for="strefa" class="form-label">Gdzie chcesz jeździć?</label>
-            <select th:field="*{strefa}" class="form-select" th:errorclass="is-invalid">
-                <option value="">wybierz dzielnicę</option>
-                <option th:each="s : ${strefy}" th:value="${s}" th:text="${s}">Gdańsk Oliwa</option>
-            </select>
-            <div class="invalid-feedback" th:errors="*{strefa}">błąd</div>
-        </div>
+        <!--
+          KA1: jedna lub kilka dzielnic z listy aktywnych stref. ${strefy} to lista z kontrolera,
+          *{strefy} to pole formularza; th:field przy checkboxie sam zaznacza wybrane wcześniej dzielnice.
+        -->
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6 mb-1">Gdzie chcesz jeździć?
+                <span class="text-muted small">(zaznacz jedną lub kilka dzielnic)</span></legend>
+            <div th:each="s : ${strefy}" class="form-check">
+                <input type="checkbox" th:field="*{strefy}" th:value="${s}" class="form-check-input"
+                       th:errorclass="is-invalid">
+                <label class="form-check-label" th:for="${#ids.prev('strefy')}" th:text="${s}">Gdańsk Oliwa</label>
+            </div>
+            <div class="text-danger small" th:if="${#fields.hasErrors('strefy')}" th:errors="*{strefy}">błąd</div>
+        </fieldset>
 
         <div class="form-check mb-3">
             <input type="checkbox" th:field="*{zgodaPolityka}" class="form-check-input"

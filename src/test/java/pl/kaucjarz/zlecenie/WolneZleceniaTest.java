@@ -226,7 +226,7 @@ class WolneZleceniaTest {
 
     @Test
     void ka5_nieaktywnyKurierNieBierzeIAdminGoNiePrzypisze() {
-        Konto nowy = konta.save(Konto.kandydatNaKuriera("nowy@example.com", "x", "Nowy", "Oliwa", StalyZegar.TERAZ));
+        Konto nowy = konta.save(Konto.kandydatNaKuriera("nowy@example.com", "x", "Nowy", java.util.List.of("Oliwa"), StalyZegar.TERAZ));
         Zlecenie z = wolneZlecenie(oliwa, DZIS.plusDays(2), OknoOdbioru.OKNO_10_12, "A");
 
         assertThatThrownBy(() -> wolne.wez(z.getId(), "nowy@example.com"))

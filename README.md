@@ -20,7 +20,7 @@ Projekt zaliczeniowy: odbiór opakowań kaucyjnych spod drzwi. Wymagania: `../wy
 | US-B2C-06 | Wypłata całego salda (symulacja, od 10,00 zł, rachunek 26 cyfr) albo darowizna dla fikcyjnej fundacji; krok „Potwierdź”; wpis w historii z odbiorcą | zrobione, 8 testów |
 | US-ADM-03 | Cennik (stała za sztukę lub procent, nowa wersja przy zapisie, ostrzeżenie > 0,50 zł) i strefy (dodaj, wyłącz, włącz, blokada kodu z innej aktywnej strefy) | zrobione, 10 testów |
 | US-B2C-09 | Nowa strona startowa: hasło, sprawdzenie strefy, „Jak to działa”, kaucje i prowizja z cennika, przyciski „Załóż konto” i „Zostań kurierem” | zrobione, 5 testów |
-| US-KUR-03 | „Zostań kurierem”: zgłoszenie z dzielnicą, konto nieaktywne do akceptacji, admin → „Kurierzy” → Akceptuj/Odrzuć | zrobione, 6 testów |
+| US-KUR-03 | „Zostań kurierem”: zgłoszenie z jedną lub kilkoma dzielnicami, konto nieaktywne do akceptacji, admin → „Kurierzy” → Akceptuj/Odrzuć | zrobione, 6 testów |
 | US-KUR-04 | Drugi tryb kuriera (Z-10): przy odbiorze „Do huba” albo „Do punktu zwrotu”; w punkcie kurier wpisuje sztuki z paragonu i dodaje zdjęcie (mock), klient dostaje netto jak po hubie, kurier widzi „Moje rozliczenie z firmą” | zrobione, 8 testów |
 | US-ADM-04 | Stawka kuriera za sztukę w „Cennik” (domyślnie 0,05 zł, z prowizji firmy, ostrzeżenie gdy > prowizja), „Rozliczenia kurierów”: kto ile ma oddać, historia paragonów, „Oznacz wpłatę” (symulacja) | zrobione, 4 testy + 1 test kalkulatora |
 | US-KUR-05 | „Wolne zlecenia”: kurier widzi wszystkie wolne zlecenia (bez ulicy i klienta), filtruje po dniu, strefie i oknie, klika „Biorę”; wygrywa pierwszy (blokada wiersza); „Rezygnuję” do 20:00 dnia przed odbiorem | zrobione, 12 testów |
@@ -171,11 +171,13 @@ Zacznij od czystej bazy: zatrzymaj aplikację, usuń `data/`, uruchom ponownie.
 4. **KA5** zwęź okno przeglądarki do szerokości telefonu (F12 → ikona telefonu): bez przewijania w bok.
 
 ## Jak sprawdzić US-KUR-03 ręcznie
-1. **KA1** na stronie startowej „Zostań kurierem” → wypełnij (zmyślony e-mail, np. `jan.kurier@example.com`, hasło `tajnehaslo`, dzielnica) → „Wyślij zgłoszenie” → „czeka na akceptację”.
+1. **KA1** na stronie startowej „Zostań kurierem” → wypełnij (zmyślony e-mail, np. `jan.kurier@example.com`, hasło `tajnehaslo`, zaznacz dwie dzielnice) → „Wyślij zgłoszenie” → „czeka na akceptację”. Bez zaznaczonej dzielnicy: „Wybierz co najmniej jedną dzielnicę”.
 2. **KA2** to samo zgłoszenie drugi raz → „Konto z tym adresem już istnieje”.
 3. **KA3** zaloguj się danymi kandydata → żółty komunikat „Konto kuriera nie jest jeszcze aktywne”.
-4. **KA4** jako `admin@kaucjarz.demo`: przy przycisku „Kurierzy” licznik 1 → „Akceptuj”.
+4. **KA4** jako `admin@kaucjarz.demo`: przy przycisku „Kurierzy” licznik 1 → przy zgłoszeniu obie dzielnice → „Akceptuj”.
 5. **KA5** zaloguj się jako kandydat → „Moje kursy”. Admin widzi go teraz w liście kurierów przy przypisywaniu zleceń.
+6. **KA6** admin → „Zlecenia” → lista kurierów przy zleceniu: „Marek (Gdańsk Oliwa, Gdańsk Przymorze)”.
+7. **KA7** stara baza (`data/`) z kurierem z jedną dzielnicą nie wymaga usuwania: przy starcie w logu „Migracja: przeniesiono dzielnicę kuriera…”, a dzielnica jest dalej widoczna w „Kurierzy”.
 
 ## Jak sprawdzić US-KUR-04 i US-ADM-04 ręcznie
 Przykład: 40 PET + 10 puszek + 5 szkła = 55 szt., kaucja 30,00 zł. Klient dostaje 30,00 − 5,50 (prowizja 0,10 zł/szt.) = **24,50 zł**,

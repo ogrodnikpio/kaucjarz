@@ -46,7 +46,7 @@ class StatystykiUnitTest {
         Konto b2b = Konto.firmowe("biuro@fala.pl", "hash", "Kamil",
                 "Kawiarnia Fala", "5830001122", "ul. Grunwaldzka 100", TERAZ);
         Konto kurierAktywny = new Konto("marek@example.com", "hash", "Marek", Rola.KURIER, TERAZ);
-        Konto kurierKandydat = Konto.kandydatNaKuriera("jan@example.com", "hash", "Jan", "Gdańsk Wrzeszcz", TERAZ);
+        Konto kurierKandydat = Konto.kandydatNaKuriera("jan@example.com", "hash", "Jan", java.util.List.of("Gdańsk Wrzeszcz"), TERAZ);
         Konto admin = new Konto("admin@example.com", "hash", "Ola", Rola.ADMIN, TERAZ);
 
         Strefa wrzeszcz = new Strefa("Gdańsk Wrzeszcz", Set.of("80-233"));

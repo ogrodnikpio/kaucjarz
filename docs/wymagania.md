@@ -269,7 +269,7 @@ oraz gałęzie:
   7. **Given** moje zlecenie PRZYPISANE i jest przed 20:00 dnia poprzedzającego odbiór [Z-9], **When** klikam „Rezygnuję”, **Then** zlecenie wraca do ZAMÓWIONE bez kuriera i jest znowu na liście wolnych. Po tym terminie przycisku nie ma, a próba (np. przez adres URL) jest odrzucana; zostaje „Nie udało się odebrać” (US-KUR-02) albo zmiana kuriera przez admina.
   8. **Given** zlecenie przypisane do innego kuriera, **When** próbuję z niego zrezygnować (np. przez adres URL), **Then** dostaję odmowę dostępu.
 - **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
-- **Uwagi:** prośba Piotra z 2026-12-04: kurier widzi **wszystkie** wolne zlecenia i może je filtrować (Z-11). Przypisywanie przez admina (US-ADM-01) zostaje bez zmian. Zlecenia NIEODEBRANE nie trafiają na listę wolnych, bo wymagają nowego terminu, który ustala admin (US-ADM-01 KA4). Wyścig rozstrzyga blokada wiersza zlecenia w bazie na czas zapisu (`SELECT … FOR UPDATE`). Termin rezygnacji (KA7) to propozycja do potwierdzenia przez Piotra. Limit zleceń na kuriera, mapa i optymalizacja trasy: **Won't** w MVP.
+- **Uwagi:** prośba Piotra z 2026-12-04: kurier widzi **wszystkie** wolne zlecenia i może je filtrować (Z-11). Przypisywanie przez admina (US-ADM-01) zostaje bez zmian. Zlecenia NIEODEBRANE nie trafiają na listę wolnych, bo wymagają nowego terminu, który ustala admin (US-ADM-01 KA4). Wyścig rozstrzyga blokada wiersza zlecenia w bazie na czas zapisu (`SELECT … FOR UPDATE`). Termin rezygnacji (KA7) potwierdzony przez Piotra 2026-12-04. Limit zleceń na kuriera, mapa i optymalizacja trasy: **Won't** w MVP.
 
 ---
 
@@ -378,7 +378,7 @@ oraz gałęzie:
 | 2026-12-04 | Kurier sam bierze wolne zlecenia z listy; widzi wszystkie i filtruje po dniu, strefie i oknie; admin dalej może przypisywać (Z-11, US-KUR-05, prośba Piotra). | Kurier planuje pracę sam, admin nie musi rozdzielać każdego odbioru. | Tylko przypisywanie przez admina, kurier widzi tylko zlecenia ze swojej dzielnicy |
 | 2026-12-04 | Przed wzięciem zlecenia kurier nie widzi ulicy, uwag ani imienia klienta; NIEODEBRANE nie są na liście wolnych (US-KUR-05). | Minimum danych (RODO): adres dostaje tylko wykonawca; NIEODEBRANE wymaga nowego terminu ustalanego przez admina. | Pełny adres na liście wolnych, kurier ustala nowy termin NIEODEBRANYCH |
 | 2026-12-04 | Wyścig o zlecenie rozstrzyga blokada wiersza w bazie (`SELECT … FOR UPDATE`) i sprawdzenie statusu; wygrywa pierwszy zapis, drugi dostaje komunikat (US-KUR-05 KA4). | Prosta, pewna w H2 i w innych bazach, bez zmiany schematu. | Kolumna wersji (`@Version`, wymaga migracji istniejącej bazy), brak zabezpieczenia |
-| 2026-12-04 | Rezygnacja kuriera z wziętego zlecenia do 20:00 dnia przed odbiorem; zlecenie wraca do ZAMÓWIONE bez kuriera (US-KUR-05 KA7, propozycja do potwierdzenia przez Piotra). | Ta sama granica co anulowanie przez klienta (Z-9): lista kursów dnia jest stała od wieczora dnia przed. | Brak rezygnacji (tylko admin), rezygnacja do początku okna |
+| 2026-12-04 | Rezygnacja kuriera z wziętego zlecenia do 20:00 dnia przed odbiorem; zlecenie wraca do ZAMÓWIONE bez kuriera (US-KUR-05 KA7, wybór Piotra). | Ta sama granica co anulowanie przez klienta (Z-9): lista kursów dnia jest stała od wieczora dnia przed. | Brak rezygnacji (tylko admin), rezygnacja do początku okna |
 
 ## 10. Zmiany względem v0.2
 **Zmienione:**

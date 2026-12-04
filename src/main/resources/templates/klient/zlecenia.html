@@ -7,10 +7,10 @@
 
 <main class="container" style="max-width: 720px">
     <!-- US-B2C-04 KA7: powrót do pulpitu -->
-    <a th:href="@{/klient}" class="small">&larr; Pulpit</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/klient}, 'Pulpit')}"></a>
     <div class="d-flex justify-content-between align-items-center mb-3 mt-2">
         <h1 class="h3 m-0">Moje zlecenia</h1>
-        <a th:href="@{/klient/zamowienie}" class="btn btn-success btn-sm">Zamów odbiór</a>
+        <a th:href="@{/klient/zamowienie}" class="btn btn-success btn-sm"><i class="bi bi-plus-lg"></i>Zamów odbiór</a>
     </div>
 
     <div th:if="${#lists.isEmpty(zlecenia)}" class="alert alert-secondary">

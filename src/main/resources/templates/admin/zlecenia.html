@@ -10,7 +10,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 900px">
-    <a th:href="@{/admin}" class="small">&larr; Panel admina</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin}, 'Panel admina')}"></a>
     <h1 class="h3 mt-2">Zlecenia do przypisania</h1>
 
     <div th:if="${komunikat}" class="alert alert-success" th:text="${komunikat}">ok</div>
@@ -22,7 +22,7 @@
             <label for="dzien" class="form-label small mb-0">Dzień odbioru</label>
             <input type="date" id="dzien" name="dzien" th:value="${dzien}" class="form-control form-control-sm">
         </div>
-        <button type="submit" class="btn btn-sm btn-outline-success">Filtruj</button>
+        <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-funnel"></i>Filtruj</button>
         <a th:if="${dzien}" th:href="@{/admin/zlecenia}" class="btn btn-sm btn-link">Wszystkie dni</a>
     </form>
 

@@ -12,7 +12,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 560px" th:with="z=${zlecenie}">
-    <a th:href="@{/kurier}" class="small">&larr; Moje kursy</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/kurier}, 'Moje kursy')}"></a>
     <h1 class="h4 mt-2 mb-1">
         <span th:text="${z.okno.etykieta}">8:00–10:00</span> ·
         <span th:text="${z.ulica}">Grunwaldzka 10/4</span>
@@ -63,7 +63,7 @@
             <div class="invalid-feedback" th:errors="*{notatka}">błąd</div>
         </div>
         <p class="small text-muted">Nie licz i nie przesypuj opakowań. Liczymy je w hubie.</p>
-        <button type="submit" class="btn btn-success w-100">Potwierdź odbiór</button>
+        <button type="submit" class="btn btn-success w-100"><i class="bi bi-check2-circle"></i>Potwierdź odbiór</button>
     </form>
 
     <!-- ===== Formularz 2: nieudany odbiór (KA5) ===== -->

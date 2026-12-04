@@ -188,6 +188,8 @@ src/main/java/pl/kaucjarz/
   web/                       kontrolery (adres URL -> szablon HTML)
   seed/DaneDemo.java         dane demo: konta, strefy, fikcyjne fundacje, zlecenia, kursy, jedno rozliczenie
 src/main/resources/templates/  szablony HTML (Thymeleaf + Bootstrap), opisane komentarzami
+src/main/resources/static/css/ aplikacja.css: wspólny wygląd (przyciski, menu, kafle, link „wstecz”);
+                               start.css: tylko strona startowa. Ikony: Bootstrap Icons z pliku (webjar)
 src/test/java/...              testy kryteriów akceptacji (KA1..KA6 w nazwach metod)
 ```
 

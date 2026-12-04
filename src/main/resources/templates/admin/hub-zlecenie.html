@@ -10,7 +10,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 800px" th:with="z=${zlecenie}">
-    <a th:href="@{/admin/hub}" class="small">&larr; Hub</a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin/hub}, 'Hub')}"></a>
     <div class="d-flex justify-content-between align-items-center mt-2">
         <h1 class="h3 m-0"><span th:text="${z.numer}">ZL-1</span> · <span th:text="${z.klient.imie}">Anna</span></h1>
         <span th:replace="~{fragmenty/uklad :: status(${z.status})}"></span>
@@ -58,7 +58,7 @@
         </dl>
         <!-- KA4 -->
         <form th:action="@{/admin/hub/zlecenia/{id}/zatwierdz(id=${z.id})}" method="post">
-            <button type="submit" class="btn btn-success w-100">Zatwierdź rozliczenie</button>
+            <button type="submit" class="btn btn-success w-100"><i class="bi bi-check2-circle"></i>Zatwierdź rozliczenie</button>
         </form>
         <p class="small text-muted mt-2 mb-0">Po zatwierdzeniu wyników nie można już poprawiać.</p>
     </div>

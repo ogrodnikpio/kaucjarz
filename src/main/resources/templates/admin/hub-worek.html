@@ -9,7 +9,7 @@
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 
 <main class="container" style="max-width: 640px">
-    <a th:href="@{/admin/hub/zlecenia/{id}(id=${zlecenie.id})}" class="small">&larr; Zlecenie <span th:text="${zlecenie.numer}">ZL-1</span></a>
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin/hub/zlecenia/{id}(id=${zlecenie.id})}, ${'Zlecenie ' + zlecenie.numer})}"></a>
     <h1 class="h3 mt-2">Worek <code th:text="${worek.kod}">KW-000123</code></h1>
 
     <div th:if="${blad}" class="alert alert-danger" th:text="${blad}">błąd</div>

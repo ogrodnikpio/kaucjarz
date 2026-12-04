@@ -1,5 +1,5 @@
 /*
-  Wygląd strony startowej (US-B2C-09). Reszta aplikacji używa samego Bootstrapa.
+  Wygląd strony startowej (US-B2C-09). Wspólny wygląd całej aplikacji (przyciski, menu) jest w aplikacja.css.
   Kolory: zieleń Bootstrapa (#198754) i ciemniejsza (#0f5132) w tle nagłówka.
 */
 .hero {

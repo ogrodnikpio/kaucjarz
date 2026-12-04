@@ -2,45 +2,96 @@
 <!--
   Wspólne kawałki stron. Każda strona wkleja je przez th:replace, np.:
     <head th:replace="~{fragmenty/uklad :: head('Tytuł strony')}"></head>
-  Dzięki temu Bootstrap i menu są zdefiniowane w jednym miejscu.
+  Dzięki temu Bootstrap, wygląd i menu są zdefiniowane w jednym miejscu.
 -->
 <html lang="pl" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<!-- Nagłówek strony: kodowanie, widok na telefonie, Bootstrap z pliku (działa bez internetu) -->
+<!-- Nagłówek strony: kodowanie, widok na telefonie, Bootstrap, ikony i nasz styl z plików (działa bez internetu) -->
 <head th:fragment="head(tytul)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${tytul} + ' · Kaucjarz'">Kaucjarz</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
-    <!-- JavaScript Bootstrapa: potrzebny do okienek (modal), np. potwierdzenia anulowania -->
+    <!-- Ikony Bootstrap: <i class="bi bi-house"></i>; lista ikon: https://icons.getbootstrap.com -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css}">
+    <!-- Wspólny wygląd przycisków, menu i kafli (musi być po Bootstrapie, żeby go nadpisać) -->
+    <link rel="stylesheet" th:href="@{/css/aplikacja.css}">
+    <!-- JavaScript Bootstrapa: okienka (modal) i rozwijane menu na telefonie -->
     <script defer th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
 </head>
 
 <body>
-<!-- Górne menu. sec:authorize pokazuje elementy zależnie od tego, czy ktoś jest zalogowany -->
-<nav th:fragment="menu" class="navbar navbar-dark bg-success mb-4">
+<!--
+  Górne menu. sec:authorize pokazuje elementy zależnie od roli.
+  Na telefonie linki chowają się pod przyciskiem ☰ (navbar-expand-md + collapse).
+  "sciezka" (MenuAdvice) to adres bieżącej strony: pasujący link dostaje klasę "active" (biała pigułka).
+  Ikona stoi tuż przed tekstem (<i ...></i>Tekst), odstęp daje CSS.
+-->
+<nav th:fragment="menu" class="navbar navbar-expand-md navbar-dark menu-kaucjarz sticky-top mb-4"
+     th:with="s=${sciezka != null ? sciezka : ''}">
     <div class="container">
-        <a class="navbar-brand fw-bold" th:href="@{/}">♻ Kaucjarz</a>
-        <div class="d-flex align-items-center gap-2">
-            <!--
-              US-B2C-04 KA7: „Pulpit” na każdej stronie po zalogowaniu. Adres "/" sam przekierowuje
-              do panelu według roli (klient /klient, kurier /kurier, admin /admin), więc jeden link pasuje wszystkim.
-            -->
-            <a sec:authorize="isAuthenticated()" th:href="@{/}" class="btn btn-link btn-sm text-white">Pulpit</a>
-            <!-- US-B2C-07 KA1: instrukcja dostępna z każdej strony -->
-            <a th:href="@{/jak-przygotowac-worek}" class="btn btn-link btn-sm text-white">Jak przygotować worek</a>
-            <!-- d-none d-sm-inline: e-mail chowamy na wąskim ekranie telefonu -->
-            <span sec:authorize="isAuthenticated()" class="navbar-text text-white small d-none d-sm-inline"
-                  sec:authentication="name">e-mail</span>
-            <!-- Wylogowanie musi być POST-em (ochrona CSRF); th:action dodaje token sam -->
-            <form sec:authorize="isAuthenticated()" th:action="@{/wyloguj}" method="post" class="m-0">
-                <button type="submit" class="btn btn-outline-light btn-sm">Wyloguj</button>
-            </form>
-            <a sec:authorize="!isAuthenticated()" th:href="@{/logowanie}" class="btn btn-outline-light btn-sm">Zaloguj</a>
+        <a class="navbar-brand" th:href="@{/}"><span class="logo-znak"><i class="bi bi-recycle"></i></span>Kaucjarz</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuGlowne"
+                aria-controls="menuGlowne" aria-expanded="false" aria-label="Pokaż menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menuGlowne">
+            <ul class="navbar-nav me-auto">
+                <!--
+                  US-B2C-04 KA7: „Pulpit” na każdej stronie po zalogowaniu. Adres "/" sam przekierowuje
+                  do panelu według roli (klient /klient, kurier /kurier, admin /admin), więc jeden link pasuje wszystkim.
+                -->
+                <li sec:authorize="isAuthenticated()" class="nav-item">
+                    <a th:href="@{/}" class="nav-link"
+                       th:classappend="${s == '/klient' or s == '/kurier' or s == '/admin'} ? 'active'"><i class="bi bi-house-door"></i>Pulpit</a>
+                </li>
+                <!-- Klient -->
+                <li sec:authorize="hasRole('KLIENT')" class="nav-item">
+                    <a th:href="@{/klient/zlecenia}" class="nav-link"
+                       th:classappend="${#strings.startsWith(s, '/klient/zlecenia') or #strings.startsWith(s, '/klient/zamowienie')} ? 'active'"><i class="bi bi-truck"></i>Zlecenia</a>
+                </li>
+                <li sec:authorize="hasRole('KLIENT')" class="nav-item">
+                    <a th:href="@{/klient/historia}" class="nav-link"
+                       th:classappend="${#strings.startsWith(s, '/klient/historia') or #strings.startsWith(s, '/klient/saldo')} ? 'active'"><i class="bi bi-wallet2"></i>Rozliczenia</a>
+                </li>
+                <!-- Admin -->
+                <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+                    <a th:href="@{/admin/zlecenia}" class="nav-link"
+                       th:classappend="${#strings.startsWith(s, '/admin/zlecenia')} ? 'active'"><i class="bi bi-signpost-split"></i>Zlecenia</a>
+                </li>
+                <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+                    <a th:href="@{/admin/hub}" class="nav-link"
+                       th:classappend="${#strings.startsWith(s, '/admin/hub')} ? 'active'"><i class="bi bi-box-seam"></i>Hub</a>
+                </li>
+                <!-- US-B2C-07 KA1: instrukcja dostępna z każdej strony -->
+                <li class="nav-item">
+                    <a th:href="@{/jak-przygotowac-worek}" class="nav-link"
+                       th:classappend="${s == '/jak-przygotowac-worek'} ? 'active'"><i class="bi bi-info-circle"></i>Jak przygotować worek</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2 pb-2 pb-md-0">
+                <!-- e-mail zalogowanego; na średnim ekranie chowamy go, żeby menu się mieściło -->
+                <span sec:authorize="isAuthenticated()" class="menu-konto d-inline-flex d-md-none d-lg-inline-flex">
+                    <i class="bi bi-person-circle"></i><span sec:authentication="name">e-mail</span>
+                </span>
+                <!-- Wylogowanie musi być POST-em (ochrona CSRF); th:action dodaje token sam -->
+                <form sec:authorize="isAuthenticated()" th:action="@{/wyloguj}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i>Wyloguj</button>
+                </form>
+                <a sec:authorize="!isAuthenticated()" th:href="@{/logowanie}" class="btn btn-light btn-sm text-success"><i class="bi bi-person"></i>Zaloguj</a>
+            </div>
         </div>
     </div>
 </nav>
+
+<!--
+  Link „wstecz” nad tytułem strony (pigułka ze strzałką). Użycie:
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/klient}, 'Pulpit')}"></a>
+-->
+<a th:fragment="wstecz(adres, tekst)" th:href="${adres}" class="link-wstecz"><i class="bi bi-arrow-left"></i><span th:text="${tekst}">Pulpit</span></a>
 
 <!--
   Kolorowa etykieta statusu zlecenia. Użycie:

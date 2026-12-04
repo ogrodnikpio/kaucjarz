@@ -53,12 +53,13 @@ public interface ZlecenieRepository extends JpaRepository<Zlecenie, Long> {
 
     /**
      * Zlecenia dla admina (US-ADM-01) w podanych statusach, opcjonalnie z jednego dnia.
-     * "join fetch" od razu dociąga strefę i kuriera, bo widok je pokazuje.
+     * "join fetch" od razu dociąga strefę, klienta i kuriera, bo widoki je pokazują (hub: imię klienta).
      * ANULOWANE nie podajemy w statusach, więc admin ich nie widzi (US-B2C-08 KA2).
      */
     @Query("""
             select z from Zlecenie z
               join fetch z.strefa
+              join fetch z.klient
               left join fetch z.kurier
             where z.status in :statusy
               and (:dzien is null or z.dataOdbioru = :dzien)

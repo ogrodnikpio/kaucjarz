@@ -291,14 +291,14 @@ oraz gałęzie:
 - **Rola:** Operator huba (rola ADMIN w MVP)
 - **Historyjka:** Jako operator chcę wpisać wynik przeliczenia każdego worka i zatwierdzić rozliczenie, aby klient dostał na saldo właściwą kwotę.
 - **Kryteria akceptacji:**
-  1. **Given** są zlecenia ODEBRANE, **When** otwieram „Hub”, **Then** widzę listę zleceń do przeliczenia z kodami odebranych worków i wybieram worek z listy (dodatkowo można wyszukać worek po kodzie [Z-6]); na stronie worka widzę zlecenie, klienta (imię, nr zlecenia) i notatki kuriera. *(zmienione 2026-12-04)*
+  1. **Given** są zlecenia ODEBRANE lub PRZELICZONE przywiezione do huba, **When** otwieram „Hub”, **Then** na górze strony widzę listę tych zleceń (numer, imię klienta, data odbioru, strefa, notatka kuriera), a pod każdym przyciski jego odebranych worków z kodem i stanem („przelicz” albo „przeliczony, popraw”) oraz notatką kuriera do worka; **When** klikam worek, **Then** otwiera się jego formularz przeliczenia, bez wpisywania kodu. Na stronie worka widzę zlecenie, klienta (imię, nr zlecenia) i notatki kuriera. Wyszukiwanie po kodzie z worka [Z-6] jest tylko dodatkiem pod listą („Nie widzisz worka na liście?”). Zlecenia rozliczane przez kuriera w punkcie zwrotu (US-KUR-04) i worki nieodebrane nie pojawiają się na liście. *(zmienione 2026-12-04, drugi raz: po uwadze Piotra, że w hubie trzeba wpisywać kody)*
   2. **Given** formularz przeliczenia worka, **When** wpisuję liczby przyjętych sztuk per typ (PET do 3 l, puszka do 1 l, szkło wielorazowe do 1,5 l) oraz liczby odrzuconych per powód (bez znaku kaucji, zgniecione/uszkodzone, nieczytelny kod) i zapisuję, **Then** wynik zapisuje się przy worku; liczby muszą być całkowite ≥ 0.
   3. **Given** wszystkie odebrane worki zlecenia mają zapisany wynik, **When** zapisuję ostatni, **Then** zlecenie przechodzi w PRZELICZONE i widzę podsumowanie: brutto, prowizja według aktualnego cennika [Z-2], netto.
   4. **Given** zlecenie PRZELICZONE, **When** klikam „Zatwierdź rozliczenie”, **Then** status zmienia się na ROZLICZONE, na saldzie klienta pojawia się operacja z kwotą netto, a stawka prowizji jest zapamiętana w rozliczeniu (zmiana cennika później jej nie zmienia).
   5. **Given** zlecenie PRZELICZONE (jeszcze niezatwierdzone), **When** poprawiam wynik worka, **Then** podsumowanie przelicza się ponownie; **Given** ROZLICZONE, **Then** edycja jest zablokowana.
   6. **Given** odrzucone sztuki, **When** liczone jest rozliczenie, **Then** nie wpływają na brutto ani prowizję [Z-3].
-- **Priorytet:** Must · **Status:** zrobione (2026-12-04; KA1 i KA3 zmienione przez Z-6, czeka na sprawdzenie)
-- **Uwagi:** jedna rola ADMIN obejmuje operatora huba i admina (upraszczamy MVP). Korekta po zatwierdzeniu (reklamacja) poza MVP.
+- **Priorytet:** Must · **Status:** zrobione (2026-12-04; KA1 zmienione drugi raz 2026-12-04 i zrobione, czeka na sprawdzenie przez Piotra)
+- **Uwagi:** jedna rola ADMIN obejmuje operatora huba i admina (upraszczamy MVP). Korekta po zatwierdzeniu (reklamacja) poza MVP. Dane demo mają zawsze dwa zlecenia czekające w hubie (jeden worek z notatką kuriera, jeden już przeliczony); gdy wszystko zostanie rozliczone, restart aplikacji dodaje nowe.
 
 ### US-ADM-03 Konfiguracja cennika i stref
 - **Rola:** Admin
@@ -422,6 +422,8 @@ oraz gałęzie:
 - Z-11 dodane (2026-12-04, Piotr): kurier sam bierze wolne zlecenia z listy z filtrami; admin dalej przypisuje. US-ADM-01: uwaga o drugim sposobie i tylko aktywnych kurierach. Sekcja 9: cztery nowe wpisy w Dzienniku decyzji.
 
 **Dodane ID historyjek (2026-12-04, wolne zlecenia):** US-KUR-05 Wolne zlecenia: kurier sam bierze zlecenie (Should). **Usunięte:** brak.
+
+- US-ADM-02 KA1 zmienione (2026-12-04, uwaga Piotra „w hubie muszę wpisywać kody z worka”): hub zaczyna się od listy zleceń z przyciskami worków do kliknięcia, wyszukiwanie po kodzie przeniesione pod listę jako dodatek. Uwagi: dane demo zawsze mają zlecenia czekające w hubie. **Dodane / usunięte ID:** brak.
 
 ## Zmiany względem v0.1
 **Dodane:**

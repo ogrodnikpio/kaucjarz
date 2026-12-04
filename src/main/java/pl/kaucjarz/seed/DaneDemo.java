@@ -124,6 +124,7 @@ public class DaneDemo implements ApplicationRunner {
         dodajKursyNaDzisJesliBrak();
         dodajWolneZleceniaJesliBrak();
         dodajRozliczenieDemoJesliBrak();
+        dodajWorkiDoHubaJesliBrak();
         dodajZapisanyAdresJesliBrak();
 
         // US-ADM-04: stawka kuriera w punkcie zwrotu 0,05 zł/szt.
@@ -172,6 +173,47 @@ public class DaneDemo implements ApplicationRunner {
         zlecenia.save(z);
         kody.nadajKody(z).forEach(w -> w.oznaczOdebrany(null));
         return z;
+    }
+
+    /**
+     * US-ADM-02 KA1 na pokaz: dwa zlecenia Tomasza odebrane wczoraj przez Marka i przywiezione do huba,
+     * żeby operator od razu widział worki do kliknięcia (bez wpisywania kodów):
+     * - Przymorze, 3 worki, jeden z notatką kuriera, żaden jeszcze nieprzeliczony,
+     * - Oliwa, 2 worki, pierwszy już przeliczony (✓), drugi czeka.
+     * Gdy na pokazie wszystko zostanie rozliczone, restart doda nowe zlecenia do huba.
+     */
+    private void dodajWorkiDoHubaJesliBrak() {
+        boolean cosCzeka = zlecenia.dlaAdmina(List.of(StatusZlecenia.ODEBRANE, StatusZlecenia.PRZELICZONE), null)
+                .stream().anyMatch(z -> !z.isDoPunktuZwrotu());
+        if (cosCzeka) {
+            return;
+        }
+        Konto tomasz = konta.findByEmail("klient2@kaucjarz.demo").orElseThrow();
+        Konto marek = konta.findByEmail("kurier@kaucjarz.demo").orElseThrow();
+        Strefa przymorze = strefy.znajdzAktywnaDlaKodu("80-366").orElseThrow();
+        Strefa oliwa = strefy.znajdzAktywnaDlaKodu("80-309").orElseThrow();
+        Instant wczoraj = Instant.now(clock).minus(Duration.ofDays(1));
+        LocalDate dzienWczoraj = LocalDate.now(clock).minusDays(1);
+
+        List<Worek> pierwsze = odebraneDoHuba(new Zlecenie(tomasz, przymorze, "Obrońców Wybrzeża 5/12", "80-366",
+                "Gdańsk", "domofon 12, 4 piętro", dzienWczoraj, OknoOdbioru.OKNO_12_14, 3, 120,
+                wczoraj.minus(Duration.ofDays(1))), marek, wczoraj);
+        pierwsze.get(1).oznaczOdebrany("worek przepełniony, rozdarty u góry");
+
+        List<Worek> drugie = odebraneDoHuba(new Zlecenie(tomasz, oliwa, "Bażyńskiego 8", "80-309", "Gdańsk",
+                null, dzienWczoraj, OknoOdbioru.OKNO_16_18, 2, 80, wczoraj.minus(Duration.ofDays(1))), marek, wczoraj);
+        przeliczenie.zapiszWynik(drugie.get(0).getKod(), wynik(30, 12, 0, 2, 0));
+        log.info("Dane demo: 2 zlecenia z workami czekają w hubie");
+    }
+
+    private List<Worek> odebraneDoHuba(Zlecenie z, Konto kurier, Instant kiedy) {
+        z.przypiszKurieraDemo(kurier);
+        z.ustawStatusDemo(StatusZlecenia.PRZYPISANE, kiedy.minus(Duration.ofHours(12)), null);
+        z.odebranoDemo(CelDostawy.HUB, kiedy);
+        zlecenia.save(z);
+        List<Worek> w = kody.nadajKody(z);   // Z-6
+        w.forEach(worek -> worek.oznaczOdebrany(null));
+        return w;
     }
 
     /**

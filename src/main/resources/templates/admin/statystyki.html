@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<!-- Dashboard statystyk w panelu admina (/admin/statystyki) -->
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmenty/uklad :: head('Statystyki')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragmenty/uklad :: menu}"></nav>
+
+<main class="container pb-5" style="max-width: 960px">
+    <a th:replace="~{fragmenty/uklad :: wstecz(@{/admin}, 'Panel admina')}"></a>
+    <h1 class="h3 mt-2 mb-1">Statystyki</h1>
+    <p class="text-muted small mb-4">Zbiorcze podsumowanie zleceń, rozliczeń, opakowań i aktywności stref.</p>
+
+    <!-- Główne karty KPI -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 border-success">
+                <div class="card-body">
+                    <div class="small text-muted"><i class="bi bi-graph-up-arrow me-1 text-success"></i>Zysk firmy</div>
+                    <div class="fs-4 fw-bold text-success mt-1" th:text="${@kwoty.zl(s.zyskFirmyGroszy)}">0,00 zł</div>
+                    <div class="small text-muted">prowizja po udziale kurierów</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted"><i class="bi bi-cash-stack me-1"></i>Kaucja brutto</div>
+                    <div class="fs-4 fw-bold mt-1" th:text="${@kwoty.zl(s.bruttoGroszy)}">0,00 zł</div>
+                    <div class="small text-muted">z zatwierdzonych rozliczeń</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted"><i class="bi bi-recycle me-1 text-success"></i>Opakowania</div>
+                    <div class="fs-4 fw-bold mt-1" th:text="${s.przyjeteRazem}">0</div>
+                    <div class="small text-muted">przyjęte (odrzucone: <span th:text="${s.odrzuconeRazem}">0</span>)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted"><i class="bi bi-truck me-1"></i>Zlecenia</div>
+                    <div class="fs-4 fw-bold mt-1" th:text="${s.zleceniaRazem}">0</div>
+                    <div class="small text-muted">w tym B2B: <span th:text="${s.zleceniaB2B}">0</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <!-- Finanse -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-wallet2 me-2 text-success"></i>Finanse rozliczeń</h2>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                        <tr>
+                            <td class="text-muted">Kaucja brutto</td>
+                            <td class="text-end fw-semibold" th:text="${@kwoty.zl(s.bruttoGroszy)}">0,00 zł</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Netto na salda klientów</td>
+                            <td class="text-end" th:text="${@kwoty.zl(s.nettoKlientowGroszy)}">0,00 zł</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Prowizja łącznie</td>
+                            <td class="text-end" th:text="${@kwoty.zl(s.prowizjaGroszy)}">0,00 zł</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Udział kurierów (punkty zwrotu)</td>
+                            <td class="text-end" th:text="${@kwoty.zl(s.udzialKurierowGroszy)}">0,00 zł</td>
+                        </tr>
+                        <tr class="table-success">
+                            <td class="fw-semibold">Przychód firmy</td>
+                            <td class="text-end fw-bold" th:text="${@kwoty.zl(s.zyskFirmyGroszy)}">0,00 zł</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opakowania -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-box-seam me-2 text-success"></i>Przeliczone opakowania</h2>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                        <tr>
+                            <td class="text-muted">Butelki plastikowe PET (do 3 l)</td>
+                            <td class="text-end fw-semibold" th:text="${s.przyjetePet} + ' szt.'">0 szt.</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Puszki metalowe (do 1 l)</td>
+                            <td class="text-end fw-semibold" th:text="${s.przyjetePuszki} + ' szt.'">0 szt.</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Szkło wielorazowe (do 1,5 l)</td>
+                            <td class="text-end fw-semibold" th:text="${s.przyjeteSzklo} + ' szt.'">0 szt.</td>
+                        </tr>
+                        <tr class="table-light">
+                            <td class="fw-semibold">Przyjęte razem</td>
+                            <td class="text-end fw-bold" th:text="${s.przyjeteRazem} + ' szt.'">0 szt.</td>
+                        </tr>
+                        <tr>
+                            <td class="text-danger">Odrzucone</td>
+                            <td class="text-end text-danger" th:text="${s.odrzuconeRazem} + ' szt.'">0 szt.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Zlecenia według statusu -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-list-check me-2 text-success"></i>Zlecenia według statusu</h2>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                        <tr th:each="entry : ${s.zleceniaWgStatusu}">
+                            <td><span th:replace="~{fragmenty/uklad :: status(${entry.key})}">Zamówione</span></td>
+                            <td class="text-end fw-semibold" th:text="${entry.value}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strefy i konta -->
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-geo-alt me-2 text-success"></i>Aktywność stref</h2>
+                    <p th:if="${#lists.isEmpty(s.strefy)}" class="text-muted small mb-0">Brak zleceń w strefach.</p>
+                    <table th:unless="${#lists.isEmpty(s.strefy)}" class="table table-sm mb-0">
+                        <thead>
+                        <tr class="small text-muted">
+                            <th>Strefa</th>
+                            <th class="text-end">Zlecenia</th>
+                            <th class="text-end">Rozliczone</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="st : ${s.strefy}">
+                            <td th:text="${st.nazwa}">Gdańsk Wrzeszcz</td>
+                            <td class="text-end fw-semibold" th:text="${st.liczbaZlecen}">0</td>
+                            <td class="text-end text-success" th:text="${st.rozliczone}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-people me-2 text-success"></i>Konta w systemie</h2>
+                    <div class="row text-center g-2">
+                        <div class="col-6 col-sm-3">
+                            <div class="fs-5 fw-bold" th:text="${s.klienciB2C}">0</div>
+                            <div class="small text-muted">Klienci B2C</div>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <div class="fs-5 fw-bold text-primary" th:text="${s.klienciB2B}">0</div>
+                            <div class="small text-muted">Firmy B2B</div>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <div class="fs-5 fw-bold text-success" th:text="${s.kurierzyAktywni}">0</div>
+                            <div class="small text-muted">Kurierzy</div>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <div class="fs-5 fw-bold text-warning" th:text="${s.kurierzyOczekujacy}">0</div>
+                            <div class="small text-muted">Zgłoszenia</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

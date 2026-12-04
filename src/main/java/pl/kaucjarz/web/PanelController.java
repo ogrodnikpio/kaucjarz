@@ -12,6 +12,7 @@ import pl.kaucjarz.konto.Rola;
 import pl.kaucjarz.rozliczenie.PunktZwrotuService;
 import pl.kaucjarz.rozliczenie.RozliczeniaKurierowService;
 import pl.kaucjarz.rozliczenie.SaldoService;
+import pl.kaucjarz.rozliczenie.StatystykiService;
 import pl.kaucjarz.zlecenie.KursyKurieraService;
 import pl.kaucjarz.zlecenie.WolneZleceniaService;
 
@@ -28,11 +29,13 @@ public class PanelController {
     private final PunktZwrotuService punkt;
     private final RozliczeniaKurierowService rozliczeniaKurierow;
     private final WolneZleceniaService wolne;
+    private final StatystykiService statystyki;
 
     public PanelController(KontoRepository konta, KursyKurieraService kursy, SaldoService saldo,
                            PunktZwrotuService punkt, RozliczeniaKurierowService rozliczeniaKurierow,
-                           WolneZleceniaService wolne) {
+                           WolneZleceniaService wolne, StatystykiService statystyki) {
         this.wolne = wolne;
+        this.statystyki = statystyki;
         this.konta = konta;
         this.kursy = kursy;
         this.saldo = saldo;
@@ -78,6 +81,8 @@ public class PanelController {
         // US-KUR-03 KA4: licznik zgłoszeń kurierów przy przycisku „Kurierzy”
         model.addAttribute("zgloszeniaKurierow",
                 konta.findByRolaAndStatusOrderByUtworzonoAt(Rola.KURIER, StatusKonta.OCZEKUJE).size());
+        // Podstawowe KPI od razu na pulpicie admina (pełny widok pod /admin/statystyki)
+        model.addAttribute("statystyki", statystyki.podsumowanie());
         return "admin/panel";
     }
 

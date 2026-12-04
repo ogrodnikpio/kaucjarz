@@ -104,4 +104,12 @@ public interface ZlecenieRepository extends JpaRepository<Zlecenie, Long> {
             order by z.dataOdbioru, z.okno, z.id
             """)
     List<Zlecenie> nadchodzaceKuriera(@Param("email") String email, @Param("poDniu") java.time.LocalDate poDniu);
+
+    /** Wszystkie zlecenia ze strefą i klientem — do dashboardu statystyk admina (bez N+1). */
+    @Query("""
+            select z from Zlecenie z
+              join fetch z.strefa
+              join fetch z.klient
+            """)
+    List<Zlecenie> wszystkieZeStrefaIKlientem();
 }

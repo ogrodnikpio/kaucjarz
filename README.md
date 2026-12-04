@@ -25,8 +25,9 @@ Projekt zaliczeniowy: odbiór opakowań kaucyjnych spod drzwi. Wymagania: `../wy
 | US-ADM-04 | Stawka kuriera za sztukę w „Cennik” (domyślnie 0,05 zł, z prowizji firmy, ostrzeżenie gdy > prowizja), „Rozliczenia kurierów”: kto ile ma oddać, historia paragonów, „Oznacz wpłatę” (symulacja) | zrobione, 4 testy + 1 test kalkulatora |
 | US-KUR-05 | „Wolne zlecenia”: kurier widzi wszystkie wolne zlecenia (bez ulicy i klienta), filtruje po dniu, strefie i oknie, klika „Biorę”; wygrywa pierwszy (blokada wiersza); „Rezygnuję” do 20:00 dnia przed odbiorem | zrobione, 12 testów |
 | US-B2B-01 | Konto firmowe (B2B): rejestracja firmy (`/rejestracja-firmy`) z nazwą, NIP-em (10 cyfr) i adresem do faktury, karta „Dla firm” na stronie startowej, badge i kafel „Dane firmy i faktury” (`/klient/firma`), oznaczenie `B2B` u admina | zrobione, 7 testów integracyjnych + 4 jednostkowe |
+| ADM-STAT | Dashboard statystyk admina (`/admin/statystyki`): zysk firmy, kaucja brutto, netto klientów, przeliczone opakowania (PET/puszki/szkło/odrzucone), zlecenia wg statusu i B2B, aktywność stref i liczba kont | zrobione, 3 testy integracyjne + 2 jednostkowe |
 
-Wszystkie historyjki MVP są zrobione (plus `US-B2B-01` z etapu B2B). Razem 174 testy (`./mvnw test`).
+Wszystkie historyjki MVP są zrobione (plus `US-B2B-01` i `ADM-STAT`). Razem 179 testów (`./mvnw test`).
 
 ## Wymagania
 - Java 21 (sprawdź: `java -version`)
@@ -202,6 +203,11 @@ Przy starcie, gdy Tomasz nie ma żadnego wolnego zlecenia, demo dodaje mu 4 nowe
 3. Popraw NIP (np. `583-000-11-22`), zaznacz zgodę i wyślij → trafiasz na pulpit z etykietą **„Konto firmowe”**, nazwą firmy, sformatowanym NIP-em i kaflem **„Dane firmy i faktury”**.
 4. Możesz też zalogować się na gotowe konto demo `firma@kaucjarz.demo` (hasło `demo1234`) → wejdź w **„Dane firmy i faktury”** (`/klient/firma`), zmień dane i zapisz.
 5. Jako `firma@kaucjarz.demo` zamów odbiór, a potem zaloguj się jako `admin@kaucjarz.demo` → w „Zlecenia do przypisania” przy zleceniu firmy widać niebieski badge `B2B · Kawiarnia Fala Sp. z o.o.`.
+
+## Jak sprawdzić dashboard statystyk admina ręcznie
+1. Zaloguj się jako `admin@kaucjarz.demo` (hasło `demo1234`) i na panelu admina kliknij kafel **„Statystyki”** (`/admin/statystyki`).
+2. Widać karty KPI (zysk firmy, kaucja brutto, przyjęte opakowania, liczba zleceń w tym B2B), podział finansów i opakowań, zlecenia według statusu, aktywność stref oraz liczbę kont (B2C, B2B, kurierzy).
+3. Jako klient lub kurier spróbuj wejść na `/admin/statystyki` → „Brak dostępu” (403).
 
 ## Baza danych
 Plik `data/kaucjarz.mv.db` (powstaje przy pierwszym starcie). Kody worków (KW-100001, KW-100002 …) nadaje aplikacja po kolei i są unikalne w całej bazie.

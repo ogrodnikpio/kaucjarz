@@ -1,16 +1,20 @@
 package pl.kaucjarz.konto;
 
-import jakarta.validation.constraints.NotBlank;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.validation.constraints.NotEmpty;
 
 /**
  * Formularz „Zostań kurierem” (US-KUR-03 KA1, KA2).
- * Te same pola i reguły co rejestracja klienta (dziedziczenie) plus dzielnica, w której kandydat chce jeździć.
+ * Te same pola i reguły co rejestracja klienta (dziedziczenie) plus jedna lub kilka dzielnic,
+ * w których kandydat chce jeździć (pola wyboru, każde zaznaczone pole to jedna wartość na liście).
  */
 public class FormularzZgloszeniaKuriera extends FormularzRejestracji {
 
-    @NotBlank(message = "Wybierz dzielnicę")
-    private String strefa;
+    @NotEmpty(message = "Wybierz co najmniej jedną dzielnicę")
+    private List<String> strefy = new ArrayList<>();
 
-    public String getStrefa() { return strefa; }
-    public void setStrefa(String strefa) { this.strefa = strefa; }
+    public List<String> getStrefy() { return strefy; }
+    public void setStrefy(List<String> strefy) { this.strefy = strefy == null ? new ArrayList<>() : strefy; }
 }

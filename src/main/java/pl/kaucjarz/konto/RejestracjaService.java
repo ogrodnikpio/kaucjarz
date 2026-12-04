@@ -48,7 +48,7 @@ public class RejestracjaService {
 
     /**
      * US-KUR-03 KA1, KA2: zgłoszenie kandydata na kuriera. Konto powstaje nieaktywne (Z-7).
-     * Dzielnicę sprawdza kontroler (musi być na liście aktywnych stref).
+     * Dzielnice sprawdza kontroler (muszą być na liście aktywnych stref); powtórzenia zapisujemy raz.
      */
     @Transactional
     public Konto zglosKuriera(FormularzZgloszeniaKuriera f) {
@@ -57,7 +57,7 @@ public class RejestracjaService {
             throw new EmailZajetyException(email);
         }
         Konto konto = Konto.kandydatNaKuriera(email, passwordEncoder.encode(f.getHaslo()), f.getImie().trim(),
-                f.getStrefa(), Instant.now(clock));
+                new java.util.LinkedHashSet<>(f.getStrefy()), Instant.now(clock));
         try {
             return konta.saveAndFlush(konto);
         } catch (DataIntegrityViolationException e) {

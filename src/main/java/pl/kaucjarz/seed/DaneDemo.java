@@ -109,6 +109,10 @@ public class DaneDemo implements ApplicationRunner {
         dodajStrefeJesliBrak("Gdańsk Przymorze",
                 Set.of("80-336", "80-356", "80-358", "80-365", "80-366"));
 
+        // US-KUR-03: dzielnice kurierów demo (Marek jeździ w dwóch, żeby było widać kilka dzielnic)
+        dodajStrefyKurieraJesliBrak("kurier@kaucjarz.demo", Set.of("Gdańsk Oliwa", "Gdańsk Przymorze"));
+        dodajStrefyKurieraJesliBrak("kurier2@kaucjarz.demo", Set.of("Gdańsk Wrzeszcz"));
+
         // Cennik startowy [Z-2]: 0,10 zł za przyjętą sztukę
         if (cenniki.count() == 0) {
             cenniki.save(new Cennik(ModelProwizji.STALA_ZA_SZTUKE, PrzeliczenieService.DOMYSLNA_STAWKA_GROSZY,
@@ -380,6 +384,15 @@ public class DaneDemo implements ApplicationRunner {
         }
         strefy.save(new Strefa(nazwa, kody));
         log.info("Dane demo: utworzono strefę {} ({} kodów)", nazwa, kody.size());
+    }
+
+    private void dodajStrefyKurieraJesliBrak(String email, Set<String> nazwy) {
+        konta.findByEmail(email)
+                .filter(k -> k.getStrefyKuriera().isEmpty())
+                .ifPresent(k -> {
+                    k.dodajStrefyKuriera(nazwy);
+                    log.info("Dane demo: dzielnice kuriera {}: {}", email, k.getStrefyKurieraTekst());
+                });
     }
 
     private void dodajJesliBrak(String email, String imie, Rola rola) {

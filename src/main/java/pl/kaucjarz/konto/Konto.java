@@ -1,14 +1,22 @@
 package pl.kaucjarz.konto;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
 /**
@@ -52,9 +60,22 @@ public class Konto {
     @Column(length = 20)
     private StatusKonta status = StatusKonta.AKTYWNE;
 
-    /** US-KUR-03 KA1: dzielnica, w której kandydat chce jeździć (tylko informacja dla admina). */
+    /**
+     * Stara kolumna z JEDNĄ dzielnicą kuriera (wersja sprzed 2026-12-04). Nowe konta jej nie używają;
+     * zostaje tylko po to, żeby MigracjaStrefKuriera przeniosła wartość do strefyKuriera (US-KUR-03 KA7).
+     */
     @Column(name = "strefa_kuriera", length = 80)
-    private String strefaKuriera;
+    private String strefaKurieraStara;
+
+    /**
+     * US-KUR-03 KA1: dzielnice (nazwy stref), w których kurier chce jeździć. Tylko informacja dla admina.
+     * Tabela KONTO_STREFA_KURIERA (jeden wiersz na dzielnicę). EAGER, bo widoki czytają je po zamknięciu
+     * transakcji (open-in-view=false), a zbiór jest malutki.
+     */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "konto_strefa_kuriera", joinColumns = @JoinColumn(name = "konto_id"))
+    @Column(name = "strefa", nullable = false, length = 80)
+    private Set<String> strefyKuriera = new HashSet<>();
 
     /*
      * US-B2C-10: jeden zapamiętany adres odbioru klienta. Wszystkie pola puste = brak adresu.
@@ -99,11 +120,32 @@ public class Konto {
     }
 
     /** US-KUR-03 KA1: kandydat na kuriera; konto nieaktywne, dopóki admin nie zaakceptuje. */
-    public static Konto kandydatNaKuriera(String email, String hasloHash, String imie, String strefa, Instant teraz) {
+    public static Konto kandydatNaKuriera(String email, String hasloHash, String imie, Collection<String> strefy,
+                                          Instant teraz) {
         Konto k = new Konto(email, hasloHash, imie, Rola.KURIER, teraz);
         k.status = StatusKonta.OCZEKUJE;
-        k.strefaKuriera = strefa;
+        k.strefyKuriera.addAll(strefy);
         return k;
+    }
+
+    /** Dane demo: dzielnice kurierów z seeda (dopisuje, niczego nie usuwa). */
+    public void dodajStrefyKuriera(Collection<String> strefy) {
+        strefyKuriera.addAll(strefy);
+    }
+
+    /**
+     * US-KUR-03 KA7: przenosi jedną dzielnicę ze starej kolumny na listę dzielnic i czyści starą kolumnę.
+     * Zwraca true, gdy coś się zmieniło.
+     */
+    public boolean przeniesStaraStrefeKuriera() {
+        if (strefaKurieraStara == null) {
+            return false;
+        }
+        if (!strefaKurieraStara.isBlank()) {
+            strefyKuriera.add(strefaKurieraStara.trim());
+        }
+        strefaKurieraStara = null;
+        return true;
     }
 
     /** US-B2B-01: konto firmowe (rola KLIENT + dane do faktury). Aktywne od razu. */
@@ -178,7 +220,16 @@ public class Konto {
     public String getAdresUwagi() { return adresUwagi; }
 
     public StatusKonta getStatus() { return status == null ? StatusKonta.AKTYWNE : status; }
-    public String getStrefaKuriera() { return strefaKuriera; }
+    /** Dzielnice kuriera alfabetycznie (zbiór z bazy nie ma kolejności). */
+    public List<String> getStrefyKuriera() { return strefyKuriera.stream().sorted().toList(); }
+
+    /** Np. „Gdańsk Oliwa, Gdańsk Przymorze”; pusty tekst, gdy kurier nie ma dzielnic. */
+    public String getStrefyKurieraTekst() { return String.join(", ", getStrefyKuriera()); }
+
+    /** US-KUR-03 KA6: tekst na liście kurierów przy przypisywaniu, np. „Marek (Gdańsk Oliwa)”. */
+    public String getOpisKuriera() {
+        return strefyKuriera.isEmpty() ? imie : imie + " (" + getStrefyKurieraTekst() + ")";
+    }
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public String getHasloHash() { return hasloHash; }

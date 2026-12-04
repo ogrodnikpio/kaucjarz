@@ -233,13 +233,15 @@ oraz gałęzie:
 - **Rola:** Kandydat na kuriera (gość), Admin
 - **Historyjka:** Jako osoba chcąca dorobić chcę zgłosić się jako kurier, aby po akceptacji dostawać kursy; jako admin chcę akceptować zgłoszenia, aby adresy klientów widzieli tylko sprawdzeni kurierzy.
 - **Kryteria akceptacji:**
-  1. **Given** jestem gościem, **When** klikam „Zostań kurierem” i podaję imię, e-mail, hasło (min. 8 znaków), dzielnicę, w której chcę jeździć (lista aktywnych stref), oraz akceptuję politykę prywatności, **Then** powstaje konto kuriera ze statusem „czeka na akceptację” i widzę komunikat, że admin musi zatwierdzić zgłoszenie.
-  2. **Given** e-mail jest już użyty albo dane są niepoprawne, **When** wysyłam zgłoszenie, **Then** widzę błąd jak w US-B2C-01 i zgłoszenie nie powstaje.
+  1. **Given** jestem gościem, **When** klikam „Zostań kurierem” i podaję imię, e-mail, hasło (min. 8 znaków), **jedną lub kilka** dzielnic, w których chcę jeździć (pola wyboru z listą aktywnych stref), oraz akceptuję politykę prywatności, **Then** powstaje konto kuriera ze statusem „czeka na akceptację” z zapisanymi wszystkimi zaznaczonymi dzielnicami i widzę komunikat, że admin musi zatwierdzić zgłoszenie. *(kilka dzielnic: zmienione 2026-12-04)*
+  2. **Given** e-mail jest już użyty albo dane są niepoprawne, **When** wysyłam zgłoszenie, **Then** widzę błąd jak w US-B2C-01 i zgłoszenie nie powstaje. **Given** nie zaznaczę żadnej dzielnicy albo przyślę dzielnicę spoza listy aktywnych stref (np. ręcznie zmieniony formularz), **When** wysyłam zgłoszenie, **Then** widzę błąd „Wybierz co najmniej jedną dzielnicę” albo „Wybierz dzielnice z listy”, zaznaczone wcześniej dzielnice zostają zaznaczone, a zgłoszenie nie powstaje.
   3. **Given** moje zgłoszenie czeka albo zostało odrzucone, **When** próbuję się zalogować, **Then** logowanie się nie udaje i widzę „Konto kuriera nie jest jeszcze aktywne”.
-  4. **Given** jestem adminem, **When** otwieram „Kurierzy”, **Then** widzę zgłoszenia czekające (imię, e-mail, dzielnica, data) z przyciskami „Akceptuj” i „Odrzuć” oraz listę aktywnych kurierów.
+  4. **Given** jestem adminem, **When** otwieram „Kurierzy”, **Then** widzę zgłoszenia czekające (imię, e-mail, wszystkie wybrane dzielnice alfabetycznie, data) z przyciskami „Akceptuj” i „Odrzuć” oraz listę aktywnych kurierów z ich dzielnicami.
   5. **Given** zaakceptowałem zgłoszenie, **When** kandydat się loguje, **Then** trafia do „Moje kursy”, a admin może mu przypisywać zlecenia (US-ADM-01). Nieaktywni kurierzy nie pojawiają się na liście do przypisania.
-- **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
-- **Uwagi:** wybór wariantu „zgłoszenie, admin akceptuje” przez Piotra 2026-12-04. Bez weryfikacji dokumentów i umów (poza MVP). Dzielnica jest tylko informacją dla admina; przypisanie dalej jest ręczne.
+  6. **Given** jestem adminem i przypisuję zlecenie (US-ADM-01), **When** rozwijam listę kurierów, **Then** przy imieniu każdego kuriera widzę jego dzielnice (np. „Marek (Gdańsk Oliwa, Gdańsk Przymorze)”), żeby łatwiej wybrać kogoś z okolicy. Kurier bez dzielnic jest pokazany samym imieniem. *(dodane 2026-12-04)*
+  7. **Given** baza z wcześniejszej wersji, w której konto kuriera ma zapisaną jedną dzielnicę, **When** uruchamiam nową wersję aplikacji, **Then** ta dzielnica jest przeniesiona na listę dzielnic konta (bez utraty danych i bez usuwania katalogu `data/`). *(dodane 2026-12-04)*
+- **Priorytet:** Should · **Status:** zrobione (2026-12-04; KA1, KA2, KA4 zmienione i KA6, KA7 dodane tego samego dnia), czeka na sprawdzenie przez Piotra
+- **Uwagi:** wybór wariantu „zgłoszenie, admin akceptuje” przez Piotra 2026-12-04. Bez weryfikacji dokumentów i umów (poza MVP). Dzielnice są tylko informacją dla admina: przypisanie dalej jest ręczne, a lista wolnych zleceń (US-KUR-05) dalej pokazuje kurierowi wszystkie strefy [Z-11]. Kilka dzielnic na prośbę Piotra 2026-12-04. Zmiana dzielnic już po akceptacji (przez kuriera w profilu albo przez admina) i filtr „Moje dzielnice” na liście wolnych zleceń to **Could** na później.
 
 ### US-KUR-04 Rozliczenie worków w punkcie zwrotu
 - **Rola:** Kurier
@@ -377,6 +379,7 @@ oraz gałęzie:
 | 2026-12-04 | Odrzucone przez automat opakowania, zdjęcie odrzuconych i wybór konkretnego punktu zwrotu nie są modelowane (Won't/Could w US-KUR-04). | Kurier sam decyduje, co z nimi zrobi (hub albo utylizacja) i gdzie jedzie; to nie zmienia przepływu pieniędzy. | Rejestr punktów zwrotu, zwrot odrzuconych do huba w aplikacji |
 | 2026-12-04 | Kurier sam bierze wolne zlecenia z listy; widzi wszystkie i filtruje po dniu, strefie i oknie; admin dalej może przypisywać (Z-11, US-KUR-05, prośba Piotra). | Kurier planuje pracę sam, admin nie musi rozdzielać każdego odbioru. | Tylko przypisywanie przez admina, kurier widzi tylko zlecenia ze swojej dzielnicy |
 | 2026-12-04 | Przed wzięciem zlecenia kurier nie widzi ulicy, uwag ani imienia klienta; NIEODEBRANE nie są na liście wolnych (US-KUR-05). | Minimum danych (RODO): adres dostaje tylko wykonawca; NIEODEBRANE wymaga nowego terminu ustalanego przez admina. | Pełny adres na liście wolnych, kurier ustala nowy termin NIEODEBRANYCH |
+| 2026-12-04 | Kandydat na kuriera wybiera **jedną lub kilka** dzielnic (pola wyboru); zapisujemy nazwy stref w osobnej tabeli `konto_strefa_kuriera`; stara kolumna z jedną dzielnicą jest przenoszona przy starcie aplikacji (US-KUR-03, prośba Piotra). | Kurier często jeździ w kilku sąsiednich dzielnicach; pola wyboru są wygodniejsze na telefonie niż lista wielokrotnego wyboru z Ctrl. Nazwy zamiast kluczy obcych do STREFA, bo dzielnice są tylko informacją dla admina, a strefy nie zmieniają nazw. | Lista z Ctrl+klik, dzielnice po przecinku w jednym polu tekstowym, powiązanie ManyToMany ze STREFA, usunięcie `data/` zamiast migracji |
 | 2026-12-04 | Wyścig o zlecenie rozstrzyga blokada wiersza w bazie (`SELECT … FOR UPDATE`) i sprawdzenie statusu; wygrywa pierwszy zapis, drugi dostaje komunikat (US-KUR-05 KA4). | Prosta, pewna w H2 i w innych bazach, bez zmiany schematu. | Kolumna wersji (`@Version`, wymaga migracji istniejącej bazy), brak zabezpieczenia |
 | 2026-12-04 | Rezygnacja kuriera z wziętego zlecenia do 20:00 dnia przed odbiorem; zlecenie wraca do ZAMÓWIONE bez kuriera (US-KUR-05 KA7, wybór Piotra). | Ta sama granica co anulowanie przez klienta (Z-9): lista kursów dnia jest stała od wieczora dnia przed. | Brak rezygnacji (tylko admin), rezygnacja do początku okna |
 
@@ -424,6 +427,8 @@ oraz gałęzie:
 **Dodane ID historyjek (2026-12-04, wolne zlecenia):** US-KUR-05 Wolne zlecenia: kurier sam bierze zlecenie (Should). **Usunięte:** brak.
 
 - US-ADM-02 KA1 zmienione (2026-12-04, uwaga Piotra „w hubie muszę wpisywać kody z worka”): hub zaczyna się od listy zleceń z przyciskami worków do kliknięcia, wyszukiwanie po kodzie przeniesione pod listę jako dodatek. Uwagi: dane demo zawsze mają zlecenia czekające w hubie. **Dodane / usunięte ID:** brak.
+
+- US-KUR-03 zmienione (2026-12-04, uwaga Piotra „można wybrać tylko jedną strefę”): KA1, KA2 i KA4 dla kilku dzielnic; dodane KA6 (dzielnice przy wyborze kuriera w US-ADM-01) i KA7 (przeniesienie jednej dzielnicy ze starej bazy). Nowy wpis w Dzienniku decyzji. **Dodane / usunięte ID:** brak.
 
 ## Zmiany względem v0.1
 **Dodane:**

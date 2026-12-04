@@ -239,6 +239,17 @@ class HubPrzeliczenieTest {
     }
 
     @Test
+    void ka1_workiDoKliknieciaBezWpisywaniaKodu() throws Exception {
+        mvc.perform(przelicz("KW-000001", 10, 0, 0, 0, 0, 0));
+        mvc.perform(get("/admin/hub").with(ADMIN))
+                .andExpect(content().string(containsString("Anna")))   // klient widoczny na liście
+                .andExpect(content().string(containsString(">przeliczony, popraw<")))   // KW-000001
+                .andExpect(content().string(containsString(">przelicz<")))              // KW-000002
+                .andExpect(content().string(containsString("Nie widzisz worka na liście? Wyszukaj po kodzie")))
+                .andExpect(content().string(not(containsString("autofocus"))));   // pole kodu nie jest na pierwszym planie
+    }
+
+    @Test
     void z6_nieodebranyWorekNieTrafiaDoHubaINieBlokujeRozliczenia() throws Exception {
         worki.save(nieodebrany("KW-000003"));
         mvc.perform(get("/admin/hub/worki/KW-000003").with(ADMIN)).andExpect(status().isNotFound());

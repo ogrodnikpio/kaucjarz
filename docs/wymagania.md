@@ -80,7 +80,7 @@ oraz gałęzie:
 - **Rola:** Klient B2C
 - **Historyjka:** Jako klient chcę zamówić odbiór worków z opakowaniami spod drzwi w wybranym oknie czasowym, aby nie nosić butelek do sklepu ani butelkomatu.
 - **Kryteria akceptacji:**
-  1. **Given** jestem zalogowany, **When** otwieram formularz zamówienia, **Then** widzę pola: ulica i numer, kod pocztowy, miasto, uwagi dla kuriera (np. piętro, domofon), data, okno czasowe, liczba worków (1–5), opcjonalna szacowana liczba opakowań, oraz checkbox „Przygotowałem worki zgodnie z instrukcją” z linkiem do US-B2C-07.
+  1. **Given** jestem zalogowany, **When** otwieram formularz zamówienia, **Then** widzę pola: ulica i numer, kod pocztowy, miasto, uwagi dla kuriera (np. piętro, domofon) z opcją „Zapamiętaj ten adres” (US-B2C-10), data, okno czasowe, liczba worków (1–5), opcjonalna szacowana liczba opakowań, oraz checkbox „Przygotowałem worki zgodnie z instrukcją” z linkiem do US-B2C-07.
   2. **Given** formularz wypełniony poprawnie i adres w strefie, **When** klikam „Zamów odbiór”, **Then** zlecenie zapisuje się ze statusem ZAMÓWIONE i widzę ekran potwierdzenia z numerem zlecenia, datą, oknem oraz kodami worków (po jednym na każdy zamówiony worek) z prośbą, by wypisać je na workach [Z-6]. *(kody dodane 2026-12-04)*
   3. **Given** wybieram datę, **When** przeglądam dostępne terminy, **Then** mogę wybrać tylko dni od jutra do 7 dni naprzód i okna 2-godzinne 8:00–20:00 [Z-5].
   4. **Given** podam liczbę worków spoza zakresu 1–5, **When** wysyłam formularz, **Then** widzę błąd walidacji, a zlecenie nie powstaje.
@@ -176,6 +176,20 @@ oraz gałęzie:
   6. **Given** jestem zalogowany, **When** wchodzę na stronę główną, **Then** trafiam do panelu swojej roli (bez zmian).
 - **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
 - **Uwagi:** bez zmyślonych liczb klientów i opinii: na prezentacji pokazujemy tylko prawdziwe parametry usługi. Dodane 2026-12-04 na prośbę Piotra („strona startowa pusta i niezachęcająca”).
+
+### US-B2C-10 Zapamiętany adres odbioru
+- **Rola:** Klient B2C
+- **Historyjka:** Jako klient chcę, żeby aplikacja pamiętała mój adres odbioru, aby nie wpisywać go przy każdym zamówieniu.
+- **Kryteria akceptacji:**
+  1. **Given** wypełniam formularz zamówienia (US-B2C-02) i pole „Zapamiętaj ten adres na następne zamówienia” jest zaznaczone (domyślnie tak), **When** zamówienie zapisze się poprawnie, **Then** ulica, kod pocztowy, miasto i uwagi dla kuriera zapisują się w moim koncie i zastępują poprzednio zapisany adres (jeden adres na konto).
+  2. **Given** mam zapisany adres, **When** otwieram formularz zamówienia, **Then** pola adresu są już uzupełnione, widzę informację „Wpisaliśmy Twój zapisany adres” i mogę je zmienić przed wysłaniem.
+  3. **Given** odznaczę „Zapamiętaj ten adres”, **When** zamawiam, **Then** zlecenie idzie na wpisany adres, a zapisany adres (albo jego brak) się nie zmienia.
+  4. **Given** formularz ma błędy (np. kod poza strefą, brak potwierdzenia instrukcji), **When** go wysyłam, **Then** zlecenie nie powstaje i adres nie jest zapisywany.
+  5. **Given** zapisany adres ma kod, którego już nie obsługujemy (np. admin wyłączył strefę, US-ADM-03), **When** otwieram formularz, **Then** od razu widzę ostrzeżenie z komunikatem z US-B2C-03, a zamówienie na ten kod jest zablokowane jak w US-B2C-02 KA6.
+  6. **Given** mam zapisany adres, **When** klikam „Usuń zapisany adres”, **Then** adres znika z konta, a formularz jest pusty. Złożone wcześniej zlecenia zachowują swój adres.
+  7. **Given** mam zapisany adres i przychodzę z „Sprawdź strefę” (US-B2C-03) z innym kodem, **When** otwiera się formularz, **Then** wpisany jest kod ze sprawdzenia, a ulica i uwagi są puste (nie łączymy zapisanej ulicy z innym kodem).
+- **Priorytet:** Should · **Status:** zrobione (2026-12-04), czeka na sprawdzenie przez Piotra
+- **Uwagi:** dodane 2026-12-04 na prośbę Piotra („wpisywanie adresu za każdym razem jest męczące”). Zlecenie ma własną kopię adresu, więc zmiana lub usunięcie zapisanego adresu nie zmienia złożonych zleceń ani kursów kuriera. Kilka adresów (np. dom i praca) to **Could** na później.
 
 ## 5.2 Klient B2B (poza MVP, decyzja z 2026-12-03)
 - **US-B2B-01** Konto firmowe z danymi do faktury. *Should, szkic, poza MVP*
@@ -310,6 +324,7 @@ oraz gałęzie:
 | 2026-12-04 | Kody worków nadaje aplikacja przy zamówieniu; klient wypisuje je na workach; kurier zaznacza odebrane worki z listy; niezaznaczone worki są „nieodebrane” i nie blokują rozliczenia (Z-6, zmiana na prośbę Piotra). | Nie trzeba logistyki naklejek; brak ręcznego przepisywania kodów i błędów; hub wybiera worek z listy. | Naklejki wożone przez kuriera, wydruk etykiet z kodem kreskowym, odebrane worki bez kodów |
 | 2026-12-04 | Wypłata i darowizna zawsze obejmują całe saldo; obie z osobnym krokiem „Potwierdź” (US-B2C-06). | Prościej pokazać i przetestować; brak częściowych kwot i ich walidacji. | Dowolna kwota wypłaty, potwierdzenie w okienku JavaScript |
 | 2026-12-04 | Numer rachunku sprawdzany tylko co do formatu (26 cyfr), zapisywane 4 ostatnie cyfry; przelew symulowany. | Bez prawdziwych płatności i bez przechowywania pełnych danych (RODO, minimum danych). | Walidacja sumy kontrolnej IBAN, zapis pełnego numeru |
+| 2026-12-04 | Jeden zapamiętany adres w koncie klienta, zapisywany przy udanym zamówieniu (checkbox domyślnie zaznaczony), z przyciskiem „Usuń zapisany adres”; zlecenie dostaje kopię adresu (US-B2C-10, prośba Piotra). | Najmniej kliknięć dla klienta i brak osobnego ekranu; klient może adres usunąć (RODO, minimum danych); stare zlecenia się nie zmieniają. | Książka kilku adresów, osobny ekran „Mój adres” w profilu, podpowiadanie adresu z ostatniego zlecenia (nie da się go usunąć bez usuwania zlecenia) |
 | 2026-12-04 | Zmiana cennika tworzy nową wersję; stała opłata > 0,50 zł tylko ostrzega, a prowizja jest obcinana do kaucji (netto ≥ 0) (US-ADM-03). | Admin może świadomie ustawić wysoką stawkę, ale klient nigdy nie dopłaca. | Blokada zapisu powyżej 0,50 zł, edycja istniejącego cennika |
 
 ## 10. Zmiany względem v0.2
@@ -342,7 +357,9 @@ oraz gałęzie:
 
 - Z-7 zmienione (2026-12-04): kurier zgłasza się sam, admin akceptuje.
 
-**Dodane ID historyjek (2026-12-04):** US-B2C-09 Strona startowa zachęcająca do założenia konta (Should), US-KUR-03 Zgłoszenie kandydata na kuriera i akceptacja przez admina (Should). **Usunięte:** brak.
+- US-B2C-10 dodane (2026-12-04, prośba Piotra): zapamiętany adres odbioru; nowy wpis w Dzienniku decyzji.
+
+**Dodane ID historyjek (2026-12-04):** US-B2C-09 Strona startowa zachęcająca do założenia konta (Should), US-KUR-03 Zgłoszenie kandydata na kuriera i akceptacja przez admina (Should), US-B2C-10 Zapamiętany adres odbioru (Should). **Usunięte:** brak.
 
 ## Zmiany względem v0.1
 **Dodane:**

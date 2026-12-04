@@ -56,6 +56,9 @@ public class FormularzZamowienia {
     @AssertTrue(message = "Potwierdź, że worki są przygotowane zgodnie z instrukcją")
     private boolean workiPrzygotowane;
 
+    // US-B2C-10 KA1, KA3: domyślnie zaznaczone, żeby następnym razem nie wpisywać adresu
+    private boolean zapamietajAdres = true;
+
     private static String przytnij(String s) { return s == null ? null : s.trim(); }
 
     public String getUlica() { return ulica; }
@@ -76,4 +79,6 @@ public class FormularzZamowienia {
     public void setSzacowanaLiczbaOpakowan(Integer v) { this.szacowanaLiczbaOpakowan = v; }
     public boolean isWorkiPrzygotowane() { return workiPrzygotowane; }
     public void setWorkiPrzygotowane(boolean workiPrzygotowane) { this.workiPrzygotowane = workiPrzygotowane; }
+    public boolean isZapamietajAdres() { return zapamietajAdres; }
+    public void setZapamietajAdres(boolean zapamietajAdres) { this.zapamietajAdres = zapamietajAdres; }
 }

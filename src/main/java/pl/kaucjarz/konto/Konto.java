@@ -56,6 +56,22 @@ public class Konto {
     @Column(name = "strefa_kuriera", length = 80)
     private String strefaKuriera;
 
+    /*
+     * US-B2C-10: jeden zapamiętany adres odbioru klienta. Wszystkie pola puste = brak adresu.
+     * Zlecenie ma własną kopię adresu, więc zmiana tutaj nie rusza złożonych zleceń.
+     */
+    @Column(name = "adres_ulica", length = 120)
+    private String adresUlica;
+
+    @Column(name = "adres_kod_pocztowy", length = 6)
+    private String adresKodPocztowy;
+
+    @Column(name = "adres_miasto", length = 60)
+    private String adresMiasto;
+
+    @Column(name = "adres_uwagi", length = 300)
+    private String adresUwagi;
+
     protected Konto() {
         // wymagany przez JPA
     }
@@ -90,6 +106,25 @@ public class Konto {
         }
         status = nowy;
     }
+
+    /** US-B2C-10 KA1: zapisuje adres, zastępując poprzedni (jeden adres na konto). */
+    public void zapamietajAdres(String ulica, String kodPocztowy, String miasto, String uwagi) {
+        this.adresUlica = ulica;
+        this.adresKodPocztowy = kodPocztowy;
+        this.adresMiasto = miasto;
+        this.adresUwagi = uwagi;
+    }
+
+    /** US-B2C-10 KA6. */
+    public void usunAdres() {
+        zapamietajAdres(null, null, null, null);
+    }
+
+    public boolean maZapisanyAdres() { return adresUlica != null; }
+    public String getAdresUlica() { return adresUlica; }
+    public String getAdresKodPocztowy() { return adresKodPocztowy; }
+    public String getAdresMiasto() { return adresMiasto; }
+    public String getAdresUwagi() { return adresUwagi; }
 
     public StatusKonta getStatus() { return status == null ? StatusKonta.AKTYWNE : status; }
     public String getStrefaKuriera() { return strefaKuriera; }

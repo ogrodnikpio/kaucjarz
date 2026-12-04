@@ -47,6 +47,52 @@ public class ZamowienieService {
     }
 
     /**
+     * Nowy formularz dla klienta (US-B2C-02 KA1, US-B2C-10 KA2, KA7).
+     * Kod z „Sprawdź strefę” wygrywa z zapisanym adresem: jeśli jest inny, nie mieszamy
+     * zapisanej ulicy z nowym kodem i zostawiamy pola adresu do wpisania.
+     */
+    @Transactional(readOnly = true)
+    public FormularzZamowienia nowyFormularz(String emailKlienta, String kodZeSprawdzenia) {
+        FormularzZamowienia f = new FormularzZamowienia();
+        Konto klient = konta.findByEmail(emailKlienta).orElseThrow();
+        boolean innyKod = StrefaService.poprawnyFormat(kodZeSprawdzenia)
+                && !kodZeSprawdzenia.trim().equals(klient.getAdresKodPocztowy());
+        if (klient.maZapisanyAdres() && !innyKod) {
+            f.setUlica(klient.getAdresUlica());
+            f.setKodPocztowy(klient.getAdresKodPocztowy());
+            f.setMiasto(klient.getAdresMiasto());
+            f.setUwagiDlaKuriera(klient.getAdresUwagi());
+        } else if (StrefaService.poprawnyFormat(kodZeSprawdzenia)) {
+            f.setKodPocztowy(kodZeSprawdzenia.trim());
+        }
+        return f;
+    }
+
+    /**
+     * US-B2C-10 KA5: komunikat, gdy zapisany adres jest już poza strefą (np. admin wyłączył strefę).
+     * Pusto, gdy kod jest w strefie albo formularz nie ma kodu.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> ostrzezenieOStrefie(FormularzZamowienia f) {
+        if (!StrefaService.poprawnyFormat(f.getKodPocztowy())
+                || strefy.strefaDlaKodu(f.getKodPocztowy()).isPresent()) {
+            return Optional.empty();
+        }
+        return Optional.of(komunikatPozaStrefa());
+    }
+
+    /** US-B2C-10 KA6. */
+    @Transactional
+    public void usunZapisanyAdres(String emailKlienta) {
+        konta.findByEmail(emailKlienta).orElseThrow().usunAdres();
+    }
+
+    private String komunikatPozaStrefa() {
+        return StrefaService.KOMUNIKAT_POZA_STREFA
+                + ". Obsługujemy: " + String.join(", ", strefy.nazwyAktywnychStref()) + ".";
+    }
+
+    /**
      * Sprawdza reguły zależne od bazy i czasu, dopisuje błędy do formularza
      * i zapisuje zlecenie, jeśli wszystko jest w porządku.
      *
@@ -63,8 +109,7 @@ public class ZamowienieService {
         if (!bledy.hasFieldErrors("kodPocztowy")) {
             strefa = strefy.strefaDlaKodu(f.getKodPocztowy());
             if (strefa.isEmpty()) {
-                bledy.rejectValue("kodPocztowy", "pozaStrefa", StrefaService.KOMUNIKAT_POZA_STREFA
-                        + ". Obsługujemy: " + String.join(", ", strefy.nazwyAktywnychStref()) + ".");
+                bledy.rejectValue("kodPocztowy", "pozaStrefa", komunikatPozaStrefa());
             }
         }
         if (bledy.hasErrors()) {
@@ -79,6 +124,10 @@ public class ZamowienieService {
                 f.getLiczbaWorkow(), f.getSzacowanaLiczbaOpakowan(), Instant.now(clock));
         Zlecenie zapisane = zlecenia.save(zlecenie);   // KA2: status ZAMOWIONE ustawia konstruktor
         kody.nadajKody(zapisane);                      // KA2 + Z-6: kody worków od razu przy zamówieniu
+        // US-B2C-10 KA1, KA3, KA4: adres zapamiętujemy tylko po udanym zamówieniu i tylko na życzenie
+        if (f.isZapamietajAdres()) {
+            klient.zapamietajAdres(f.getUlica(), f.getKodPocztowy(), f.getMiasto(), uwagi);
+        }
         return Optional.of(zapisane);
     }
 }

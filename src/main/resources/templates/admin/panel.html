@@ -8,8 +8,55 @@
 <body class="bg-light">
 <nav th:replace="~{fragmenty/uklad :: menu}"></nav>
 <main class="container pb-5" style="max-width: 900px">
-    <h1 class="h3 mb-1">Panel admina</h1>
-    <p class="text-muted">Zalogowany admin: <span th:text="${imie}">Ola</span>.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1">Panel admina</h1>
+            <p class="text-muted mb-0">Zalogowany admin: <span th:text="${imie}">Ola</span>.</p>
+        </div>
+        <a th:href="@{/admin/statystyki}" class="small text-success text-decoration-none fw-semibold">
+            Pełne statystyki <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Szybki podgląd KPI od razu na pulpicie admina -->
+    <div th:if="${statystyki != null}" class="row g-2 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 border-success">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-muted"><i class="bi bi-graph-up-arrow me-1 text-success"></i>Zysk firmy</div>
+                    <div class="fs-5 fw-bold text-success" th:text="${@kwoty.zl(statystyki.zyskFirmyGroszy)}">0,00 zł</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-muted"><i class="bi bi-cash-stack me-1"></i>Kaucja brutto</div>
+                    <div class="fs-5 fw-bold" th:text="${@kwoty.zl(statystyki.bruttoGroszy)}">0,00 zł</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-muted"><i class="bi bi-recycle me-1 text-success"></i>Opakowania</div>
+                    <div class="fs-5 fw-bold" th:text="${statystyki.przyjeteRazem} + ' szt.'">0 szt.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-muted"><i class="bi bi-truck me-1"></i>Zlecenia</div>
+                    <div class="fs-5 fw-bold">
+                        <span th:text="${statystyki.zleceniaRazem}">0</span>
+                        <span class="small fw-normal text-muted" th:if="${statystyki.zleceniaB2B > 0}"
+                              th:text="'(' + ${statystyki.zleceniaB2B} + ' B2B)'">(0 B2B)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="row g-3">
         <div class="col-md-6">
@@ -63,6 +110,14 @@
                 <span class="kafel-ikona"><i class="bi bi-cash-coin"></i></span>
                 <span><span class="kafel-tytul">Rozliczenia kurierów</span>
                       <span class="kafel-opis">Kaucje z punktów zwrotu do oddania firmie</span></span>
+                <i class="bi bi-chevron-right kafel-strzalka"></i>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a th:href="@{/admin/statystyki}" class="kafel">
+                <span class="kafel-ikona"><i class="bi bi-bar-chart-line"></i></span>
+                <span><span class="kafel-tytul">Statystyki</span>
+                      <span class="kafel-opis">Zlecenia, kaucje, prowizja firmy i strefy</span></span>
                 <i class="bi bi-chevron-right kafel-strzalka"></i>
             </a>
         </div>

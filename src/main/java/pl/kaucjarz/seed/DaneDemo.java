@@ -110,6 +110,22 @@ public class DaneDemo implements ApplicationRunner {
         dodajZleceniaDemoJesliBrak();
         dodajKursyNaDzisJesliBrak();
         dodajRozliczenieDemoJesliBrak();
+        dodajZapisanyAdresJesliBrak();
+    }
+
+    /**
+     * US-B2C-10: Anna ma zapamiętany adres (ten sam co w jej zleceniach), żeby na pokazie formularz
+     * „Zamów odbiór” był od razu uzupełniony. Tomasz nie ma adresu: na nim widać pierwsze zamówienie.
+     * Po usunięciu adresu na pokazie restart aplikacji przywraca go, co ułatwia powtórkę demo.
+     */
+    private void dodajZapisanyAdresJesliBrak() {
+        Konto anna = konta.findByEmail("klient@kaucjarz.demo").orElseThrow();
+        if (anna.maZapisanyAdres()) {
+            return;
+        }
+        anna.zapamietajAdres("Grunwaldzka 10/4", "80-233", "Gdańsk", "3 piętro, domofon 14");
+        konta.save(anna);
+        log.info("Dane demo: zapisany adres dla {}", anna.getEmail());
     }
 
     /**

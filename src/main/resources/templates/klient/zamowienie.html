@@ -3,6 +3,7 @@
   US-B2C-02: formularz „Zamów odbiór”.
   Dni (KA3) przychodzą z kontrolera jako lista "dni", okna jako "okna".
   Błędy walidacji pokazują się pod polami (th:errors), tak jak w rejestracji.
+  US-B2C-10: zapamiętany adres (informacja, przycisk usunięcia, checkbox „Zapamiętaj”).
 -->
 <html lang="pl" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmenty/uklad :: head('Zamów odbiór')}"></head>
@@ -13,6 +14,20 @@
     <!-- US-B2C-02 KA7: powrót bez wysyłania formularza -->
     <a th:replace="~{fragmenty/uklad :: wstecz(@{/klient/zlecenia}, 'Moje zlecenia')}"></a>
     <h1 class="h3 mb-3 mt-2">Zamów odbiór</h1>
+
+    <!-- US-B2C-10 KA2, KA6: osobny mały formularz, bo formularzy HTML nie można zagnieżdżać -->
+    <div th:if="${zapisanyAdres != null}" class="alert alert-info d-flex align-items-center gap-2 py-2">
+        <i class="bi bi-house-check"></i>
+        <span class="me-auto small">Wpisaliśmy Twój zapisany adres. Możesz go zmienić poniżej.</span>
+        <form th:action="@{/klient/adres/usun}" method="post" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Usuń zapisany adres</button>
+        </form>
+    </div>
+    <div th:if="${adresUsuniety}" class="alert alert-secondary py-2 small">Zapisany adres został usunięty.</div>
+    <!-- US-B2C-10 KA5: zapisany adres wypadł ze strefy -->
+    <div th:if="${ostrzezenieStrefy}" class="alert alert-warning py-2 small">
+        <strong>Ten adres jest poza strefą obsługi.</strong> <span th:text="${ostrzezenieStrefy}">Jeszcze tu nie działamy</span>
+    </div>
 
     <form th:action="@{/klient/zamowienie}" th:object="${formularz}" method="post" novalidate
           class="card card-body shadow-sm mb-4">
@@ -44,6 +59,13 @@
             <input type="text" th:field="*{uwagiDlaKuriera}" class="form-control" th:errorclass="is-invalid"
                    placeholder="np. 3 piętro, domofon 14">
             <div class="invalid-feedback" th:errors="*{uwagiDlaKuriera}">błąd</div>
+        </div>
+        <!-- US-B2C-10 KA1, KA3 -->
+        <div class="form-check mb-3">
+            <input type="checkbox" th:field="*{zapamietajAdres}" class="form-check-input">
+            <label class="form-check-label" th:for="${#ids.prev('zapamietajAdres')}">
+                Zapamiętaj ten adres na następne zamówienia
+            </label>
         </div>
 
         <h2 class="h6 text-muted mt-2">Termin</h2>

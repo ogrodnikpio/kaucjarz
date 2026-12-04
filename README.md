@@ -8,6 +8,7 @@ Projekt zaliczeniowy: odbiór opakowań kaucyjnych spod drzwi. Wymagania: `../wy
 | US-B2C-01 | Rejestracja klienta, logowanie, wylogowanie, odmowa dostępu do cudzych paneli, hasła w BCrypt | zrobione, 11 testów |
 | US-B2C-03 | Sprawdzenie strefy po kodzie pocztowym na stronie głównej (bez logowania) | zrobione, 5 testów |
 | US-B2C-02 | Zamówienie odbioru: adres, termin (jutro + 7 dni, okna 2 h), 1–5 worków, potwierdzenie z kodami worków (Z-6), powrót do „Moje zlecenia” (KA7) | zrobione, 14 testów |
+| US-B2C-10 | Zapamiętany adres odbioru: checkbox „Zapamiętaj ten adres” (domyślnie zaznaczony), formularz uzupełniony przy kolejnym zamówieniu, ostrzeżenie, gdy adres wypadł ze strefy, przycisk „Usuń zapisany adres” | zrobione, 12 testów |
 | US-B2C-07 | Strona „Jak przygotować worek” (link w menu i w formularzu zamówienia) | zrobione, bez osobnych testów |
 | US-B2C-04 | „Moje zlecenia”, szczegóły z osią statusów, kody worków ze stanem każdego worka, rozliczenie po typach, powrót do pulpitu (KA7, link „Pulpit” w menu) | zrobione, 9 testów |
 | US-B2C-08 | Anulowanie z okienkiem potwierdzenia, do 20:00 dnia przed odbiorem (Z-9); anulowanych nie widzi admin ani kurier | zrobione, 6 testów (+ KA2 w testach ADM-01 i KUR-01) |

@@ -12,15 +12,18 @@ import pl.kaucjarz.konto.Konto;
 import pl.kaucjarz.konto.KontoRepository;
 import pl.kaucjarz.konto.Rola;
 import pl.kaucjarz.konto.StatusKonta;
+import pl.kaucjarz.powiadomienie.PowiadomienieService;
 
 /** US-KUR-03 KA4, KA5: admin akceptuje albo odrzuca zgłoszenia kurierów. */
 @Controller
 public class AdminKurierzyController {
 
     private final KontoRepository konta;
+    private final PowiadomienieService powiadomienia;
 
-    public AdminKurierzyController(KontoRepository konta) {
+    public AdminKurierzyController(KontoRepository konta, PowiadomienieService powiadomienia) {
         this.konta = konta;
+        this.powiadomienia = powiadomienia;
     }
 
     @GetMapping("/admin/kurierzy")
@@ -51,6 +54,9 @@ public class AdminKurierzyController {
         try {
             if (akceptuj) {
                 k.akceptuj();
+                powiadomienia.wyslij(k.getEmail(),
+                        "Twoje konto kuriera zostało zaakceptowane! Możesz już brać kursy.",
+                        "/kurier/wolne");
                 flash.addFlashAttribute("komunikat", k.getImie() + " może się już logować i dostawać kursy.");
             } else {
                 k.odrzuc();

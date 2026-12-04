@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
+import pl.kaucjarz.powiadomienie.PowiadomienieService;
 import pl.kaucjarz.zlecenie.CelDostawy;
 import pl.kaucjarz.zlecenie.StatusZlecenia;
 import pl.kaucjarz.zlecenie.Zlecenie;
@@ -37,17 +38,22 @@ public class PunktZwrotuService {
     private final RozliczenieRepository rozliczenia;
     private final OperacjaSaldaRepository operacjeKlienta;
     private final OperacjaKurieraRepository operacjeKuriera;
+    private final PowiadomienieService powiadomienia;
+    private final Kwoty kwoty;
     private final Clock clock;
 
     public PunktZwrotuService(ZlecenieRepository zlecenia, PrzeliczenieService przeliczenie, CennikService cennik,
                               RozliczenieRepository rozliczenia, OperacjaSaldaRepository operacjeKlienta,
-                              OperacjaKurieraRepository operacjeKuriera, Clock clock) {
+                              OperacjaKurieraRepository operacjeKuriera, PowiadomienieService powiadomienia,
+                              Kwoty kwoty, Clock clock) {
         this.zlecenia = zlecenia;
         this.przeliczenie = przeliczenie;
         this.cennik = cennik;
         this.rozliczenia = rozliczenia;
         this.operacjeKlienta = operacjeKlienta;
         this.operacjeKuriera = operacjeKuriera;
+        this.powiadomienia = powiadomienia;
+        this.kwoty = kwoty;
         this.clock = clock;
     }
 
@@ -119,6 +125,9 @@ public class PunktZwrotuService {
         // kurier ma w ręku całą kaucję, zatrzymuje udział, resztę jest winny firmie
         operacjeKuriera.save(new OperacjaKuriera(z.getKurier(), OperacjaKuriera.Typ.PARAGON,
                 r.getDoOddaniaGroszy(), z, teraz));
+        powiadomienia.wyslij(z.getKlient().getEmail(),
+                "Zlecenie " + z.getNumer() + " rozliczono w punkcie zwrotu! Wpływ na saldo: " + kwoty.zl(w.nettoGroszy()) + ".",
+                "/klient/historia");
         return r;
     }
 

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.kaucjarz.konto.Konto;
 import pl.kaucjarz.konto.KontoRepository;
 import pl.kaucjarz.konto.Rola;
+import pl.kaucjarz.powiadomienie.PowiadomienieService;
 
 /**
  * Wolne zlecenia: kurier sam bierze zlecenie i może z niego zrezygnować (US-KUR-05, Z-11).
@@ -28,13 +29,15 @@ public class WolneZleceniaService {
     private final ZlecenieRepository zlecenia;
     private final KontoRepository konta;
     private final AnulowanieService anulowanie;
+    private final PowiadomienieService powiadomienia;
     private final Clock clock;
 
     public WolneZleceniaService(ZlecenieRepository zlecenia, KontoRepository konta,
-                                AnulowanieService anulowanie, Clock clock) {
+                                AnulowanieService anulowanie, PowiadomienieService powiadomienia, Clock clock) {
         this.zlecenia = zlecenia;
         this.konta = konta;
         this.anulowanie = anulowanie;
+        this.powiadomienia = powiadomienia;
         this.clock = clock;
     }
 
@@ -87,6 +90,9 @@ public class WolneZleceniaService {
             throw new IllegalStateException("Okno odbioru tego zlecenia już minęło.");
         }
         z.przypiszKuriera(kurier, Instant.now(clock));   // ZAMOWIONE -> PRZYPISANE, wpis w historii
+        powiadomienia.wyslij(z.getKlient().getEmail(),
+                "Kurier " + kurier.getImie() + " przyjął Twoje zlecenie " + z.getNumer() + ".",
+                "/klient/zlecenia/" + z.getId());
         return z;
     }
 
@@ -114,7 +120,11 @@ public class WolneZleceniaService {
             throw new IllegalStateException(
                     "Z tego zlecenia nie można już zrezygnować (termin mija o 20:00 dnia przed odbiorem).");
         }
+        String imieKuriera = z.getKurier().getImie();
         z.zwolnijKuriera(Instant.now(clock));
+        powiadomienia.wyslijDoAdminow(
+                "Kurier " + imieKuriera + " zrezygnował ze zlecenia " + z.getNumer() + " — wróciło do wolnych.",
+                "/admin/zlecenia");
         return z;
     }
 

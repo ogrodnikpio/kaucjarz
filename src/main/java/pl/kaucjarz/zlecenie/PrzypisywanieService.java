@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.kaucjarz.konto.Konto;
 import pl.kaucjarz.konto.KontoRepository;
 import pl.kaucjarz.konto.Rola;
+import pl.kaucjarz.powiadomienie.PowiadomienieService;
 
 /** Przypisywanie zleceń do kurierów przez admina (US-ADM-01). */
 @Service
@@ -18,13 +19,15 @@ public class PrzypisywanieService {
     private final ZlecenieRepository zlecenia;
     private final KontoRepository konta;
     private final ZamowienieService zamowienia;
+    private final PowiadomienieService powiadomienia;
     private final Clock clock;
 
     public PrzypisywanieService(ZlecenieRepository zlecenia, KontoRepository konta,
-                                ZamowienieService zamowienia, Clock clock) {
+                                ZamowienieService zamowienia, PowiadomienieService powiadomienia, Clock clock) {
         this.zlecenia = zlecenia;
         this.konta = konta;
         this.zamowienia = zamowienia;
+        this.powiadomienia = powiadomienia;
         this.clock = clock;
     }
 
@@ -53,6 +56,12 @@ public class PrzypisywanieService {
         } else {
             z.przypiszKuriera(kurier, teraz);
         }
+        powiadomienia.wyslij(z.getKlient().getEmail(),
+                "Do zlecenia " + z.getNumer() + " przypisano kuriera (" + kurier.getImie() + ").",
+                "/klient/zlecenia/" + z.getId());
+        powiadomienia.wyslij(kurier.getEmail(),
+                "Przypisano Ci kurs " + z.getNumer() + " (" + z.getDataOdbioru() + ", " + z.getOkno().getEtykieta() + ").",
+                "/kurier");
         return z;
     }
 }
